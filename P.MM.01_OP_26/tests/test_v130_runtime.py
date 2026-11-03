@@ -100,6 +100,12 @@ class V130RuntimeTests(unittest.TestCase):
                     for i,part in enumerate(parts):
                         path='/'.join(parts[:i+1]);f=fields[path]
                         if f.kind=='ATTRIBUTE':
+                            if rule['operation']=='AT_LEAST_ONE':
+                                for p in rule.get('targets',[rule['target']]):
+                                    pf=fields[p]
+                                    if pf.kind=='ATTRIBUTE' and pf.xml_name in parent.attrib:
+                                        del parent.attrib[pf.xml_name]
+                                break
                             parent.set(f.xml_name,'INVALID_VALUE')
                             break
                         tag=f'{{{structure.imported_namespaces[f.namespace_prefix]}}}{f.xml_name}'
@@ -108,7 +114,7 @@ class V130RuntimeTests(unittest.TestCase):
                             for child in list(parent):
                                 if child.tag==tag:parent.remove(child)
                                 elif rule['operation']=='AT_LEAST_ONE':
-                                    alternatives={f"{{{structure.imported_namespaces[fields[p].namespace_prefix]}}}{fields[p].xml_name}" for p in rule['targets']}
+                                    alternatives={f"{{{structure.imported_namespaces[fields[p].namespace_prefix]}}}{fields[p].xml_name}" for p in rule['targets'] if fields[p].namespace_prefix}
                                     if child.tag in alternatives:parent.remove(child)
                             break
                         if node is None:
