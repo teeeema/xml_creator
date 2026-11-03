@@ -429,9 +429,11 @@
       "error_code": "NORMATIVE_FIELD_CONSTRAINT"
     },
     {
-      "rule_id": "P.MM.01.MSG.023.SOURCE_ROW.7.DEFERRED",
-      "source_row_id": "P.MM.01.MSG.023.SOURCE_ROW.7",
-      "kind": "unresolved_normative_requirement",
+      "kind": "field_constraint",
+      "operation": "REQUIRED",
+      "target": "UnifiedCountryCode",
+      "ancestors": [],
+      "container": false,
       "source_refs": [
         {
           "source_id": "SRC-PMM01-140",
@@ -445,8 +447,39 @@
           "version_context": "P.MM.01 1.3.0; amendments 140/2025 and 77/2026"
         }
       ],
-      "diagnostic": "NOT_IMPLEMENTED_SOURCE_INTERPRETATION",
-      "evaluation_status": "EXTERNAL_CONTEXT_REQUIRED"
+      "rule_id": "P.MM.01.MSG.023.SOURCE_ROW.7.REQUIRED_4a3b1109",
+      "source_row_id": "P.MM.01.MSG.023.SOURCE_ROW.7",
+      "message_code": "P.MM.01.MSG.023",
+      "diagnostic": "P.MM.01.MSG.023: REQUIRED UnifiedCountryCode",
+      "error_code": "NORMATIVE_FIELD_CONSTRAINT"
+    },
+    {
+      "kind": "field_constraint",
+      "operation": "FIXED",
+      "target": "UnifiedCountryCode/@codeListId",
+      "ancestors": [
+        "UnifiedCountryCode"
+      ],
+      "container": false,
+      "value": "2021",
+      "source_refs": [
+        {
+          "source_id": "SRC-PMM01-140",
+          "document": "https://docs.eaeunion.org/documents/446/10427/",
+          "location": "Official Word attachment, table_index=202; 37. Требования к заполнению реквизитов электронных документов (сведений) «Сведения регистрационного дела или регистрационного досье на лекарственный препарат» (R.HC.MM.01.003), передаваемых в сообщении «Сведения решения о признании (непризнании) экспертного отчета» (P.MM.01.MSG.023), приведены в таблице 25. / Таблица 25 / Требования к заполнению реквизитов электронных документов (сведений) «Сведения регистрационного дела или регистрационного досье на лекарственный препарат» (R.HC.MM.01.003), передаваемых в сообщении «Сведения решения о признании (непризнании) экспертного отчета» (P.MM.01.MSG.023)",
+          "status": "CONFIRMED",
+          "table": "25",
+          "page": null,
+          "section": "page uses absolute PDF page number; Word table_index is authoritative locator within attachment",
+          "item": "7",
+          "version_context": "P.MM.01 1.3.0; amendments 140/2025 and 77/2026"
+        }
+      ],
+      "rule_id": "P.MM.01.MSG.023.SOURCE_ROW.7.FIXED_77c29be1",
+      "source_row_id": "P.MM.01.MSG.023.SOURCE_ROW.7",
+      "message_code": "P.MM.01.MSG.023",
+      "diagnostic": "P.MM.01.MSG.023: FIXED UnifiedCountryCode/@codeListId",
+      "error_code": "NORMATIVE_FIELD_CONSTRAINT"
     },
     {
       "rule_id": "P.MM.01.MSG.023.SOURCE_ROW.8.DEFERRED",
