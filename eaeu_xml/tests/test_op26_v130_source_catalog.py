@@ -41,9 +41,49 @@ class Op26SourceCatalogTests(unittest.TestCase):
         self.assertNotIn('P.MM.01.CLS.010', codes)
         self.assertTrue({'P.MM.01.CLS.028', 'P.MM.01.CLS.029'} <= codes)
         self.assertTrue(data['datasets_available'])
-        self.assertEqual(data['complete_dataset_count'], 8)
-        self.assertEqual(len(list((PACKAGE/'classifiers').glob('*.json'))), 8)
-        self.assertEqual(sum(c['dataset_status']=='COMPLETE_OFFICIAL_SNAPSHOT' for c in data['classifiers']),8)
+        self.assertEqual(data['complete_dataset_count'], 21)
+        # 21 Table 11 official snapshots + 1 local treaty dataset (EAEU_MEMBER_STATES.json) = 22 physical files
+        self.assertEqual(len(list((PACKAGE/'classifiers').glob('*.json'))), 22)
+        self.assertEqual(sum(c['dataset_status']=='COMPLETE_OFFICIAL_SNAPSHOT' for c in data['classifiers']), 21)
+        # Decision 77 amended classifiers remain strictly without claiming unacquired datasets:
+        amended = {c['classifier_code']: c for c in data['classifiers']}
+        self.assertEqual(amended['P.MM.01.CLS.028']['dataset_status'], 'SOURCE_BLOCKED')
+        self.assertEqual(amended['P.MM.01.CLS.029']['dataset_status'], 'SOURCE_BLOCKED')
+
+    def test_verified_datasets_have_consistent_physical_snapshots(self):
+        data = read(PACKAGE / 'classifier_references.yaml')
+        complete = [c for c in data['classifiers'] if c['dataset_status'] == 'COMPLETE_OFFICIAL_SNAPSHOT']
+        self.assertEqual(len(complete), 21)
+        for c in complete:
+            nsi = c['official_nsi_code']
+            path = PACKAGE / 'classifiers' / f"{nsi}.json"
+            self.assertTrue(path.is_file(), f"Missing physical snapshot for {c['classifier_code']} ({nsi})")
+            payload = json.loads(path.read_text(encoding='utf-8'))
+            values = payload.get('values') or payload.get('items') or []
+            self.assertGreater(len(values), 0, f"Empty values in {path}")
+            self.assertEqual(payload.get('official_version_id'), c.get('official_passport_version'))
+        # Check local treaty dataset
+        treaty_path = PACKAGE / 'classifiers' / 'EAEU_MEMBER_STATES.json'
+        self.assertTrue(treaty_path.is_file())
+        treaty_payload = json.loads(treaty_path.read_text(encoding='utf-8'))
+        self.assertEqual(set(treaty_payload.get('values', [])), {'AM', 'BY', 'KG', 'KZ', 'RU'})
+
+    def test_unacquired_and_blocked_sources_maintain_fail_closed(self):
+        data = read(PACKAGE / 'classifier_references.yaml')
+        blocked = [c for c in data['classifiers'] if c['dataset_status'] == 'SOURCE_BLOCKED']
+        self.assertEqual(len(blocked), 25)
+        # Specifically verify P.CLS.109 and P.CLS.112 are blocked
+        by_code = {c['classifier_code']: c for c in data['classifiers']}
+        self.assertEqual(by_code['P.CLS.109']['dataset_status'], 'SOURCE_BLOCKED')
+        self.assertEqual(by_code['P.CLS.112']['dataset_status'], 'SOURCE_BLOCKED')
+        self.assertEqual(by_code['P.CLS.048']['dataset_status'], 'METADATA_ONLY_NON_FLAT_CODES')
+        # None of the blocked classifiers should have a fabricated file in classifiers/
+        for c in blocked:
+            code = c['classifier_code']
+            nsi = c.get('official_nsi_code')
+            if nsi:
+                self.assertFalse((PACKAGE / 'classifiers' / f"{nsi}.json").is_file(), f"Blocked classifier {code} has file")
+            self.assertFalse((PACKAGE / 'classifiers' / f"{code}.json").is_file(), f"Blocked classifier {code} has file")
 
     def test_structure_versions_and_removed_structure_follow_source(self):
         inventory = read(PACKAGE / 'structures/source_inventory.json')['structures']
