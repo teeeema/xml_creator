@@ -1,0 +1,68 @@
+{
+  "format": "EAEU_CLASSIFIER_SNAPSHOT_V1",
+  "classifier_refs": [
+    "1033",
+    "P.CLS.068"
+  ],
+  "snapshot_date": "2026-10-23",
+  "official_version_id": "72c87221-21d6-4723-8318-fc035ce52bc5",
+  "title": "Справочник методов идентификации хозяйствующих субъектов при их государственной регистрации в государствах – членах Евразийского экономического союза",
+  "legal_act": "Решение Коллегии ЕЭК от 10.03.2020 № 34",
+  "publication_status": "published",
+  "authority_status": "notAvailable",
+  "effective_from": "2024-06-24T00:00:00.000Z",
+  "effective_to": "2100-01-01T00:00:00.000Z",
+  "complete": true,
+  "expected_count": 9,
+  "values": [
+    "AM01",
+    "AM02",
+    "BY01",
+    "KG01",
+    "KG02",
+    "KZ01",
+    "KZ02",
+    "RU01",
+    "RU02"
+  ],
+  "sources": [
+    {
+      "url": "https://nsi.eaeunion.org/portal/api/registries/get-by-code-n-date?code=1033&date=2026-10-23",
+      "method": "GET",
+      "request": null,
+      "exit_code": 0,
+      "error": "",
+      "retrieved_at": "2026-10-23T13:00:00.000Z",
+      "artifact": "OP26_V130_CLASSIFIER_CLOSURE/raw_nsi/1033.passport.json",
+      "sha256": "6ba336b7eae379b1020a9dd27701bf6fa339320a4c506c8bbeeba4085a8f5116"
+    },
+    {
+      "url": "https://nsi.eaeunion.org/portal/api/dictionaries/1033/get-detail-list-total",
+      "method": "POST_READ",
+      "request": {
+        "date": "2026-10-23",
+        "filter": [],
+        "sort": []
+      },
+      "exit_code": 0,
+      "error": "",
+      "retrieved_at": "2026-10-23T13:00:00.000Z",
+      "artifact": "OP26_V130_CLASSIFIER_CLOSURE/raw_nsi/1033.total.json",
+      "sha256": "4f32658581ae3fa54ea6a3a9d3898de6839ab8e05695ee8522e35d9c12fa032d"
+    },
+    {
+      "url": "https://nsi.eaeunion.org/portal/api/dictionaries/1033/get-detail-list-data",
+      "method": "POST_READ",
+      "request": {
+        "date": "2026-10-23",
+        "filter": [],
+        "sort": []
+      },
+      "exit_code": 0,
+      "error": "",
+      "retrieved_at": "2026-10-23T13:00:00.000Z",
+      "artifact": "OP26_V130_CLASSIFIER_CLOSURE/raw_nsi/1033.page_0.json",
+      "sha256": "5969a8cb1290216fba7f506fb3fb1b2bbe62fbbfd26cdf4d517a09cfa169f89a"
+    }
+  ]
+}

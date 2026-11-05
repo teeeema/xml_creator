@@ -1064,9 +1064,25 @@
       "error_code": "NORMATIVE_FIELD_CONSTRAINT"
     },
     {
-      "rule_id": "P.MM.01.MSG.033.SOURCE_ROW.14.DEFERRED",
-      "source_row_id": "P.MM.01.MSG.033.SOURCE_ROW.14",
-      "kind": "unresolved_normative_requirement",
+      "kind": "field_constraint",
+      "operation": "ENUM",
+      "target": "DrugApprovalApplicationDetails/ApplicationStatusDetails/ApplicationStatusCode",
+      "ancestors": [
+        "DrugApprovalApplicationDetails",
+        "DrugApprovalApplicationDetails/ApplicationStatusDetails"
+      ],
+      "container": false,
+      "allowed_values": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06",
+        "07",
+        "08",
+        "99"
+      ],
       "source_refs": [
         {
           "source_id": "SRC-PMM01-77",
@@ -1080,7 +1096,11 @@
           "version_context": "P.MM.01 1.3.0; amendments 140/2025 and 77/2026"
         }
       ],
-      "diagnostic": "CURRENT_STAGE_SEMANTICS_NOT_IMPLEMENTED"
+      "rule_id": "P.MM.01.MSG.033.SOURCE_ROW.14.ENUM_ea2a9e0a",
+      "source_row_id": "P.MM.01.MSG.033.SOURCE_ROW.14",
+      "message_code": "P.MM.01.MSG.033",
+      "diagnostic": "P.MM.01.MSG.033: ENUM DrugApprovalApplicationDetails/ApplicationStatusDetails/ApplicationStatusCode",
+      "error_code": "NORMATIVE_FIELD_CONSTRAINT"
     },
     {
       "kind": "field_constraint",
@@ -1300,9 +1320,14 @@
       "error_code": "NORMATIVE_FIELD_CONSTRAINT"
     },
     {
-      "rule_id": "P.MM.01.MSG.033.SOURCE_ROW.21.DEFERRED",
-      "source_row_id": "P.MM.01.MSG.033.SOURCE_ROW.21",
-      "kind": "unresolved_normative_requirement",
+      "kind": "field_constraint",
+      "operation": "REQUIRED",
+      "target": "DrugApprovalApplicationDetails/RegistrationDossierDocDetails/DrugRegistrationDocCode",
+      "ancestors": [
+        "DrugApprovalApplicationDetails",
+        "DrugApprovalApplicationDetails/RegistrationDossierDocDetails"
+      ],
+      "container": false,
       "source_refs": [
         {
           "source_id": "SRC-PMM01-77",
@@ -1316,8 +1341,88 @@
           "version_context": "P.MM.01 1.3.0; amendments 140/2025 and 77/2026"
         }
       ],
-      "diagnostic": "AMBIGUOUS_OR_MISSING_QNAME_CONTEXT",
-      "evaluation_status": "EXTERNAL_CONTEXT_REQUIRED"
+      "rule_id": "P.MM.01.MSG.033.SOURCE_ROW.21.REQUIRED_55ff4fd6",
+      "source_row_id": "P.MM.01.MSG.033.SOURCE_ROW.21",
+      "message_code": "P.MM.01.MSG.033",
+      "diagnostic": "P.MM.01.MSG.033: REQUIRED DrugApprovalApplicationDetails/RegistrationDossierDocDetails/DrugRegistrationDocCode",
+      "error_code": "NORMATIVE_FIELD_CONSTRAINT",
+      "condition": {
+        "target": "DrugApprovalApplicationDetails/RegistrationDossierDocDetails/RegistrationFileIndicator",
+        "allowed_values": [
+          "1"
+        ]
+      }
+    },
+    {
+      "kind": "field_constraint",
+      "operation": "FIXED",
+      "target": "DrugApprovalApplicationDetails/RegistrationDossierDocDetails/DrugRegistrationDocCode/@codeListId",
+      "ancestors": [
+        "DrugApprovalApplicationDetails",
+        "DrugApprovalApplicationDetails/RegistrationDossierDocDetails",
+        "DrugApprovalApplicationDetails/RegistrationDossierDocDetails/DrugRegistrationDocCode"
+      ],
+      "container": false,
+      "value": "2058",
+      "source_refs": [
+        {
+          "source_id": "SRC-PMM01-77",
+          "document": "https://docs.eaeunion.org/documents/463/10765/",
+          "location": "Official Word attachment, table_index=4; г) таблицу 46 изложить в следующей редакции: / «Таблица 46 / Требования к заполнению реквизитов электронных документов (сведений) «Сведения о рассмотрении заявления и (или) регистрационного досье» (R.HC.MM.01.006), передаваемых в сообщении «Сведения о рассмотрении заявления» (P.MM.01.MSG.033)",
+          "status": "CONFIRMED",
+          "table": "46",
+          "page": 5,
+          "section": "page uses absolute PDF page number; Word table_index is authoritative locator within attachment",
+          "item": "21",
+          "version_context": "P.MM.01 1.3.0; amendments 140/2025 and 77/2026"
+        }
+      ],
+      "rule_id": "P.MM.01.MSG.033.SOURCE_ROW.21.FIXED_790f0d6a",
+      "source_row_id": "P.MM.01.MSG.033.SOURCE_ROW.21",
+      "message_code": "P.MM.01.MSG.033",
+      "diagnostic": "P.MM.01.MSG.033: FIXED DrugApprovalApplicationDetails/RegistrationDossierDocDetails/DrugRegistrationDocCode/@codeListId == 2058",
+      "error_code": "NORMATIVE_FIELD_CONSTRAINT",
+      "condition": {
+        "target": "DrugApprovalApplicationDetails/RegistrationDossierDocDetails/RegistrationFileIndicator",
+        "allowed_values": [
+          "1"
+        ]
+      }
+    },
+    {
+      "kind": "field_constraint",
+      "operation": "CLASSIFIER",
+      "target": "DrugApprovalApplicationDetails/RegistrationDossierDocDetails/DrugRegistrationDocCode",
+      "ancestors": [
+        "DrugApprovalApplicationDetails",
+        "DrugApprovalApplicationDetails/RegistrationDossierDocDetails"
+      ],
+      "container": false,
+      "classifier_ref": "2058",
+      "source_refs": [
+        {
+          "source_id": "SRC-PMM01-77",
+          "document": "https://docs.eaeunion.org/documents/463/10765/",
+          "location": "Official Word attachment, table_index=4; г) таблицу 46 изложить в следующей редакции: / «Таблица 46 / Требования к заполнению реквизитов электронных документов (сведений) «Сведения о рассмотрении заявления и (или) регистрационного досье» (R.HC.MM.01.006), передаваемых в сообщении «Сведения о рассмотрении заявления» (P.MM.01.MSG.033)",
+          "status": "CONFIRMED",
+          "table": "46",
+          "page": 5,
+          "section": "page uses absolute PDF page number; Word table_index is authoritative locator within attachment",
+          "item": "21",
+          "version_context": "P.MM.01 1.3.0; amendments 140/2025 and 77/2026"
+        }
+      ],
+      "rule_id": "P.MM.01.MSG.033.SOURCE_ROW.21.CLASSIFIER_c5e789dd",
+      "source_row_id": "P.MM.01.MSG.033.SOURCE_ROW.21",
+      "message_code": "P.MM.01.MSG.033",
+      "diagnostic": "P.MM.01.MSG.033: CLASSIFIER DrugApprovalApplicationDetails/RegistrationDossierDocDetails/DrugRegistrationDocCode (2058)",
+      "error_code": "NORMATIVE_FIELD_CONSTRAINT",
+      "condition": {
+        "target": "DrugApprovalApplicationDetails/RegistrationDossierDocDetails/RegistrationFileIndicator",
+        "allowed_values": [
+          "1"
+        ]
+      }
     },
     {
       "rule_id": "P.MM.01.MSG.033.SOURCE_ROW.22.DEFERRED",
@@ -1358,9 +1463,14 @@
       "diagnostic": "AMBIGUOUS_OR_MISSING_QNAME_CONTEXT"
     },
     {
-      "rule_id": "P.MM.01.MSG.033.SOURCE_ROW.24.DEFERRED",
-      "source_row_id": "P.MM.01.MSG.033.SOURCE_ROW.24",
-      "kind": "unresolved_normative_requirement",
+      "kind": "field_constraint",
+      "operation": "REQUIRED",
+      "target": "DrugApprovalApplicationDetails/RegistrationDossierDocDetails/DrugRegistrationFileCode",
+      "ancestors": [
+        "DrugApprovalApplicationDetails",
+        "DrugApprovalApplicationDetails/RegistrationDossierDocDetails"
+      ],
+      "container": false,
       "source_refs": [
         {
           "source_id": "SRC-PMM01-77",
@@ -1374,8 +1484,88 @@
           "version_context": "P.MM.01 1.3.0; amendments 140/2025 and 77/2026"
         }
       ],
-      "diagnostic": "AMBIGUOUS_OR_MISSING_QNAME_CONTEXT",
-      "evaluation_status": "EXTERNAL_CONTEXT_REQUIRED"
+      "rule_id": "P.MM.01.MSG.033.SOURCE_ROW.24.REQUIRED_8461a33b",
+      "source_row_id": "P.MM.01.MSG.033.SOURCE_ROW.24",
+      "message_code": "P.MM.01.MSG.033",
+      "diagnostic": "P.MM.01.MSG.033: REQUIRED DrugApprovalApplicationDetails/RegistrationDossierDocDetails/DrugRegistrationFileCode",
+      "error_code": "NORMATIVE_FIELD_CONSTRAINT",
+      "condition": {
+        "target": "DrugApprovalApplicationDetails/RegistrationDossierDocDetails/RegistrationFileIndicator",
+        "allowed_values": [
+          "0"
+        ]
+      }
+    },
+    {
+      "kind": "field_constraint",
+      "operation": "FIXED",
+      "target": "DrugApprovalApplicationDetails/RegistrationDossierDocDetails/DrugRegistrationFileCode/@codeListId",
+      "ancestors": [
+        "DrugApprovalApplicationDetails",
+        "DrugApprovalApplicationDetails/RegistrationDossierDocDetails",
+        "DrugApprovalApplicationDetails/RegistrationDossierDocDetails/DrugRegistrationFileCode"
+      ],
+      "container": false,
+      "value": "2040",
+      "source_refs": [
+        {
+          "source_id": "SRC-PMM01-77",
+          "document": "https://docs.eaeunion.org/documents/463/10765/",
+          "location": "Official Word attachment, table_index=4; г) таблицу 46 изложить в следующей редакции: / «Таблица 46 / Требования к заполнению реквизитов электронных документов (сведений) «Сведения о рассмотрении заявления и (или) регистрационного досье» (R.HC.MM.01.006), передаваемых в сообщении «Сведения о рассмотрении заявления» (P.MM.01.MSG.033)",
+          "status": "CONFIRMED",
+          "table": "46",
+          "page": 5,
+          "section": "page uses absolute PDF page number; Word table_index is authoritative locator within attachment",
+          "item": "24",
+          "version_context": "P.MM.01 1.3.0; amendments 140/2025 and 77/2026"
+        }
+      ],
+      "rule_id": "P.MM.01.MSG.033.SOURCE_ROW.24.FIXED_fc240380",
+      "source_row_id": "P.MM.01.MSG.033.SOURCE_ROW.24",
+      "message_code": "P.MM.01.MSG.033",
+      "diagnostic": "P.MM.01.MSG.033: FIXED DrugApprovalApplicationDetails/RegistrationDossierDocDetails/DrugRegistrationFileCode/@codeListId == 2040",
+      "error_code": "NORMATIVE_FIELD_CONSTRAINT",
+      "condition": {
+        "target": "DrugApprovalApplicationDetails/RegistrationDossierDocDetails/RegistrationFileIndicator",
+        "allowed_values": [
+          "0"
+        ]
+      }
+    },
+    {
+      "kind": "field_constraint",
+      "operation": "CLASSIFIER",
+      "target": "DrugApprovalApplicationDetails/RegistrationDossierDocDetails/DrugRegistrationFileCode",
+      "ancestors": [
+        "DrugApprovalApplicationDetails",
+        "DrugApprovalApplicationDetails/RegistrationDossierDocDetails"
+      ],
+      "container": false,
+      "classifier_ref": "2040",
+      "source_refs": [
+        {
+          "source_id": "SRC-PMM01-77",
+          "document": "https://docs.eaeunion.org/documents/463/10765/",
+          "location": "Official Word attachment, table_index=4; г) таблицу 46 изложить в следующей редакции: / «Таблица 46 / Требования к заполнению реквизитов электронных документов (сведений) «Сведения о рассмотрении заявления и (или) регистрационного досье» (R.HC.MM.01.006), передаваемых в сообщении «Сведения о рассмотрении заявления» (P.MM.01.MSG.033)",
+          "status": "CONFIRMED",
+          "table": "46",
+          "page": 5,
+          "section": "page uses absolute PDF page number; Word table_index is authoritative locator within attachment",
+          "item": "24",
+          "version_context": "P.MM.01 1.3.0; amendments 140/2025 and 77/2026"
+        }
+      ],
+      "rule_id": "P.MM.01.MSG.033.SOURCE_ROW.24.CLASSIFIER_5d394ecd",
+      "source_row_id": "P.MM.01.MSG.033.SOURCE_ROW.24",
+      "message_code": "P.MM.01.MSG.033",
+      "diagnostic": "P.MM.01.MSG.033: CLASSIFIER DrugApprovalApplicationDetails/RegistrationDossierDocDetails/DrugRegistrationFileCode (2040)",
+      "error_code": "NORMATIVE_FIELD_CONSTRAINT",
+      "condition": {
+        "target": "DrugApprovalApplicationDetails/RegistrationDossierDocDetails/RegistrationFileIndicator",
+        "allowed_values": [
+          "0"
+        ]
+      }
     },
     {
       "rule_id": "P.MM.01.MSG.033.SOURCE_ROW.25.DEFERRED",

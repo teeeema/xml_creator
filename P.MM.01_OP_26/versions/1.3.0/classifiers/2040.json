@@ -1,0 +1,85 @@
+{
+  "format": "EAEU_CLASSIFIER_SNAPSHOT_V1",
+  "classifier_refs": [
+    "2040",
+    "P.MM.01.CLS.003"
+  ],
+  "snapshot_date": "2026-10-23",
+  "official_version_id": "b6f43063-09ed-4dda-b8c1-d57de1ca7fe2",
+  "title": "Классификатор видов документов регистрационного дела лекарственного препарата",
+  "legal_act": "Решение Коллегии ЕЭК от 24.04.2018 № 64",
+  "publication_status": "published",
+  "authority_status": "notAvailable",
+  "effective_from": "2024-07-24T00:00:00.000Z",
+  "effective_to": "2100-01-01T00:00:00.000Z",
+  "complete": true,
+  "expected_count": 26,
+  "values": [
+    "0101",
+    "0102",
+    "0103",
+    "0104",
+    "0105",
+    "0106",
+    "0107",
+    "0199",
+    "0201",
+    "0202",
+    "0203",
+    "0205",
+    "0206",
+    "0207",
+    "0299",
+    "0301",
+    "0302",
+    "0399",
+    "0401",
+    "0402",
+    "0403",
+    "0404",
+    "0405",
+    "0406",
+    "0407",
+    "0499"
+  ],
+  "sources": [
+    {
+      "url": "https://nsi.eaeunion.org/portal/api/registries/get-by-code-n-date?code=2040&date=2026-10-23",
+      "method": "GET",
+      "request": null,
+      "exit_code": 0,
+      "error": "",
+      "retrieved_at": "2026-10-23T13:00:00.000Z",
+      "artifact": "OP26_V130_CLASSIFIER_CLOSURE/raw_nsi/2040.passport.json",
+      "sha256": "8b3daa760dd2d724cb3ac7e5d09836e1cdac663ebe316fb29db87f19e47f7eb1"
+    },
+    {
+      "url": "https://nsi.eaeunion.org/portal/api/dictionaries/2040/get-detail-list-total",
+      "method": "POST_READ",
+      "request": {
+        "date": "2026-10-23",
+        "filter": [],
+        "sort": []
+      },
+      "exit_code": 0,
+      "error": "",
+      "retrieved_at": "2026-10-23T13:00:00.000Z",
+      "artifact": "OP26_V130_CLASSIFIER_CLOSURE/raw_nsi/2040.total.json",
+      "sha256": "babfab16f0cb623e37c29e176fcca721117a741da80754abb1cf50186a6127da"
+    },
+    {
+      "url": "https://nsi.eaeunion.org/portal/api/dictionaries/2040/get-detail-list-data",
+      "method": "POST_READ",
+      "request": {
+        "date": "2026-10-23",
+        "filter": [],
+        "sort": []
+      },
+      "exit_code": 0,
+      "error": "",
+      "retrieved_at": "2026-10-23T13:00:00.000Z",
+      "artifact": "OP26_V130_CLASSIFIER_CLOSURE/raw_nsi/2040.page_0.json",
+      "sha256": "fe9933ff94d882b6a4e01c8e741dbeaa4262d83088ee6f2dcfae66e7f51339c8"
+    }
+  ]
+}
