@@ -1,8 +1,17 @@
-# CODEX_HANDOFF — OP26 (`P.MM.01`) v1.3.0 Batch 5–30
+# CODEX_HANDOFF — OP26 (`P.MM.01`) v1.3.0 Batch 5–30 & Normative Verification
 
 - **Date**: 2026-12-03
 - **Branch**: `feature/op26-v1.3.0`
 - **Production default**: `P.MM.01` `1.1.0` (unchanged; `1.3.0` remains `DRAFT_NOT_READY`, `promotion_allowed=false`, inactive)
+
+## Normative Source Verification (2026-12-03)
+
+- **Artifacts**: `codex_reports/OP26_P_MM_01/NORMATIVE_SOURCE_VERIFICATION/` (all 20 required artifacts + `OFFICIAL_DOWNLOAD_MANIFEST.json` + reproducible scripts + `eaeu_xml/tests/test_op26_normative_evidence_integrity.py`).
+- **Key Findings**:
+  - Verified 16 EAEU acts on `docs.eaeunion.org` (29 official PDF/Word ZIP files downloaded and SHA-256 verified) + 4 international standards/specs + 1 KTS decision + 2 EAEU portals (`23` master sources).
+  - **Official `P.MM.01` edition history**: `1.0.0` (Decision 122/2016) → `1.1.0` (Decision 68/2022 + minor amendment 124/2022) → `1.2.0` (**Decision 12/2025 of 27.01.2025**, 32 messages, superseded by 140/2025; no artificial runtime v1.2.0 created) → `1.3.0` (Decision 140/2025 + amendment 77/2026, 41 messages).
+  - **P0 Blockers preserved**: (1) official import-closed v1.3.0 XSDs + R.006/R.007 version confirmation (`rseds.eaeunion.org` / `eomi.eaeunion.org` HTTP 403; 591 QName GAPs); (2) 25/47 `SOURCE_BLOCKED` classifiers absent from 180 live `nsi.eaeunion.org` registries (incl. `P.CLS.109`/`112`); (3) `GAP-REQ-183` (`SubstanceMeasureCode` ambiguity); (4) `DOC_UUID_SHA1_NAME_REPRESENTATION_UNCONFIRMED`.
+  - **Tests**: `test_op26_normative_evidence_integrity.py` + `test_process_packages.py` + `P.MM.01_OP_26/tests`: `159 passed, 2433 subtests passed`.
 
 ## Summary of Batch 26–30
 

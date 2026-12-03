@@ -1,0 +1,8 @@
+blocker_id,priority,category,description,owner,status
+BLK-01,P0,XSD_CLOSURE,Отсутствуют официальные import-closed XSD v1.3.0 для R.HC.MM.01.001/.003/.004/.006/.007 и применимые R.006/R.007 (591 QName GAP),ЕЭК / РЭДиС,OPEN_SOURCE_BLOCKED
+BLK-02,P0,CLASSIFIER_SNAPSHOTS,25 из 47 справочников/классификаторов отсутствуют в публичном ЕС НСИ (180 реестров); в т.ч. P.CLS.109 и P.CLS.112 блокируют MSG.001/002 row 37,ЕЭК,OPEN_SOURCE_BLOCKED
+BLK-03,P0,NORMATIVE_AMBIGUITY,GAP-REQ-183: неоднозначная область действия SubstanceMeasureCode (DosageUnitMeasure vs SubstanceMeasure),ЕЭК,OPEN_CLARIFICATION_REQUIRED
+BLK-04,P0,DOC_UUID_SPEC,DOC_UUID_SHA1_NAME_REPRESENTATION_UNCONFIRMED: в Решении №140 не уточнено представление SHA-1 (hex lower/upper vs raw bytes) для 9 сообщений,ЕЭК,OPEN_CLARIFICATION_REQUIRED
+BLK-05,P1,LEGACY_CONFLICTS,"NORMATIVE_CONFLICT-001..005 в v1.1.0 (MSG.002, MSG.023, MSG.024: ChildJuvenileIndicator, AttributeKindCode, R.HC.MM.01.002)",ЕЭК / Проект,OPEN_NORMATIVE_CONFLICT
+BLK-06,P1,EXTERNAL_INTEGRATION,"Отсутствуют боевые провайдеры Единого реестра, истории сообщений и транспортные WSDL для 25 external-context предикатов",Оператор ИИС,OPEN_INTEGRATION_REQUIRED
+BLK-07,P2,HISTORICAL_CATALOG_SYNC,"В проекте отсутствовал отдельный пакет для выявленной официальной редакции v1.2.0 (Решение №12/2025, утратила силу с 25.01.2026); сохраняется запрет на искусственное создание v1.2.0",Аналитик,DOCUMENTED_SUPERSEDED

@@ -1,0 +1,491 @@
+{
+  "evidence_bundle_dir": "codex_reports/OP26_P_MM_01/V130_RSEDS_EVIDENCE_20261103/schemas",
+  "schemas": [
+    {
+      "filename": "EEC_M_BaseDataTypes_v0.4.16.xsd",
+      "version": "0.4.16",
+      "targetNamespace": "urn:EEC:M:BaseDataTypes:v0.4.16",
+      "root_elements": [],
+      "imports": [],
+      "import_closed_locally": true,
+      "xmllint_compile": true,
+      "sha256": "1e5a700f6d40dfecfaf44b8d628968ab47fe285d5503e0006ec811af1316d9b9"
+    },
+    {
+      "filename": "EEC_M_ComplexDataObjects_v0.4.16.xsd",
+      "version": "0.4.16",
+      "targetNamespace": "urn:EEC:M:ComplexDataObjects:v0.4.16",
+      "root_elements": [
+        "AcademicCertificateDetails",
+        "AdditionalAddressDetails",
+        "AddressDetails",
+        "AddressV4Details",
+        "AnyDetails",
+        "AuthorityDetails",
+        "BankAccountDetails",
+        "BankDetails",
+        "BankingDetails",
+        "ClassificationMethodDetails"
+      ],
+      "imports": [
+        {
+          "namespace": "urn:EEC:M:SimpleDataObjects:v0.4.16",
+          "schemaLocation": "EEC_M_SimpleDataObjects_v0.4.16.xsd"
+        }
+      ],
+      "import_closed_locally": true,
+      "xmllint_compile": true,
+      "sha256": "48aaa60111d839b4607834644499e95411e717ec0576b8effae2df844581de2e"
+    },
+    {
+      "filename": "EEC_M_HC_ComplexDataObjects_v1.4.0.xsd",
+      "version": "1.4.0",
+      "targetNamespace": "urn:EEC:M:HC:ComplexDataObjects:v1.4.0",
+      "root_elements": [
+        "AccreditationAreaDetails",
+        "AccreditationCertificateDetails",
+        "ActiveIngredientDetails",
+        "ActiveSubstanceDetails",
+        "AdditionDocDetails",
+        "AdditionalAvailableDocumentDetails",
+        "AdditionalEducationDetails",
+        "AdministrationRouteDetails",
+        "AdministrativeDocumentDetails",
+        "AdverseIncidentMedicalProductDetails"
+      ],
+      "imports": [
+        {
+          "namespace": "urn:EEC:M:ComplexDataObjects:v0.4.16",
+          "schemaLocation": "EEC_M_ComplexDataObjects_v0.4.16.xsd"
+        },
+        {
+          "namespace": "urn:EEC:M:HC:SimpleDataObjects:v1.4.0",
+          "schemaLocation": "EEC_M_HC_SimpleDataObjects_v1.4.0.xsd"
+        },
+        {
+          "namespace": "urn:EEC:M:SimpleDataObjects:v0.4.16",
+          "schemaLocation": "EEC_M_SimpleDataObjects_v0.4.16.xsd"
+        }
+      ],
+      "import_closed_locally": true,
+      "xmllint_compile": true,
+      "sha256": "b5ae01c54ebea06cb83b2168e1f2fcbdf413152b7b1310235d3b475dfa305576"
+    },
+    {
+      "filename": "EEC_M_HC_ComplexDataObjects_v1.4.3.xsd",
+      "version": "1.4.3",
+      "targetNamespace": "urn:EEC:M:HC:ComplexDataObjects:v1.4.3",
+      "root_elements": [
+        "AccreditationAreaDetails",
+        "AccreditationCertificateDetails",
+        "ActiveIngredientDetails",
+        "ActiveSubstanceDetails",
+        "AdditionDocDetails",
+        "AdditionalAvailableDocumentDetails",
+        "AdditionalEducationDetails",
+        "AdministrationRouteDetails",
+        "AdministrativeDocumentDetails",
+        "AdverseIncidentMedicalProductDetails"
+      ],
+      "imports": [
+        {
+          "namespace": "urn:EEC:M:ComplexDataObjects:v0.4.16",
+          "schemaLocation": "EEC_M_ComplexDataObjects_v0.4.16.xsd"
+        },
+        {
+          "namespace": "urn:EEC:M:HC:SimpleDataObjects:v1.4.3",
+          "schemaLocation": "EEC_M_HC_SimpleDataObjects_v1.4.3.xsd"
+        },
+        {
+          "namespace": "urn:EEC:M:SimpleDataObjects:v0.4.16",
+          "schemaLocation": "EEC_M_SimpleDataObjects_v0.4.16.xsd"
+        }
+      ],
+      "import_closed_locally": true,
+      "xmllint_compile": true,
+      "sha256": "363f348b686be63754ee4810d1b52143235bb2d7128513d1fb6848913d51717e"
+    },
+    {
+      "filename": "EEC_M_HC_SimpleDataObjects_v1.4.0.xsd",
+      "version": "1.4.0",
+      "targetNamespace": "urn:EEC:M:HC:SimpleDataObjects:v1.4.0",
+      "root_elements": [
+        "ATCCode",
+        "ATCIndicator",
+        "ATCName",
+        "AcademicDegreeCode",
+        "AcademicDegreeName",
+        "AccessorisOrSharedMedicalProductsText",
+        "AccreditationCertificateStatusCode",
+        "ActionTakenDrugCode",
+        "ActionsAssistanceToPatientText",
+        "ActionsDescriptionText"
+      ],
+      "imports": [
+        {
+          "namespace": "urn:EEC:M:BaseDataTypes:v0.4.16",
+          "schemaLocation": "EEC_M_BaseDataTypes_v0.4.16.xsd"
+        },
+        {
+          "namespace": "urn:EEC:M:SimpleDataObjects:v0.4.16",
+          "schemaLocation": "EEC_M_SimpleDataObjects_v0.4.16.xsd"
+        }
+      ],
+      "import_closed_locally": true,
+      "xmllint_compile": true,
+      "sha256": "58c1ffdd32e0fe8b547fa5d299a8504fdd98eb1cd01eb76c6767e06d50d8a82c"
+    },
+    {
+      "filename": "EEC_M_HC_SimpleDataObjects_v1.4.3.xsd",
+      "version": "1.4.3",
+      "targetNamespace": "urn:EEC:M:HC:SimpleDataObjects:v1.4.3",
+      "root_elements": [
+        "ATCCode",
+        "ATCIndicator",
+        "ATCName",
+        "AcademicDegreeCode",
+        "AcademicDegreeName",
+        "AccessorisOrSharedMedicalProductsText",
+        "AccreditationCertificateStatusCode",
+        "ActionTakenDrugCode",
+        "ActionsAssistanceToPatientText",
+        "ActionsDescriptionText"
+      ],
+      "imports": [
+        {
+          "namespace": "urn:EEC:M:BaseDataTypes:v0.4.16",
+          "schemaLocation": "EEC_M_BaseDataTypes_v0.4.16.xsd"
+        },
+        {
+          "namespace": "urn:EEC:M:SimpleDataObjects:v0.4.16",
+          "schemaLocation": "EEC_M_SimpleDataObjects_v0.4.16.xsd"
+        }
+      ],
+      "import_closed_locally": true,
+      "xmllint_compile": true,
+      "sha256": "e594e20897d3653564f2bf740241eedfb294ecb091254bc4fad343e6e94a7775"
+    },
+    {
+      "filename": "EEC_M_SimpleDataObjects_v0.4.16.xsd",
+      "version": "0.4.16",
+      "targetNamespace": "urn:EEC:M:SimpleDataObjects:v0.4.16",
+      "root_elements": [
+        "AIId",
+        "AbbreviationName",
+        "ActivityEndDate",
+        "ActivityStartDate",
+        "AdditionalInfoText",
+        "AddressKindCode",
+        "AddressText",
+        "AdministrativeDivisionCode",
+        "AdministrativeDivisionName",
+        "AgeDuration"
+      ],
+      "imports": [
+        {
+          "namespace": "urn:EEC:M:BaseDataTypes:v0.4.16",
+          "schemaLocation": "EEC_M_BaseDataTypes_v0.4.16.xsd"
+        }
+      ],
+      "import_closed_locally": true,
+      "xmllint_compile": true,
+      "sha256": "4292ef4d20060143406a725bbe9d9412e40a4ce56a43969288d4cca02c648334"
+    },
+    {
+      "filename": "EEC_R_DrugApplicationRegistrationDetails_v1.3.0.xsd",
+      "version": "1.3.0",
+      "targetNamespace": "urn:EEC:R:DrugApplicationRegistrationDetails:v1.3.0",
+      "root_elements": [
+        "DrugApplicationRegistrationDetails"
+      ],
+      "imports": [
+        {
+          "namespace": "urn:EEC:M:ComplexDataObjects:v0.4.16",
+          "schemaLocation": "EEC_M_ComplexDataObjects_v0.4.16.xsd"
+        },
+        {
+          "namespace": "urn:EEC:M:HC:ComplexDataObjects:v1.4.3",
+          "schemaLocation": "EEC_M_HC_ComplexDataObjects_v1.4.3.xsd"
+        },
+        {
+          "namespace": "urn:EEC:M:HC:SimpleDataObjects:v1.4.3",
+          "schemaLocation": "EEC_M_HC_SimpleDataObjects_v1.4.3.xsd"
+        },
+        {
+          "namespace": "urn:EEC:M:SimpleDataObjects:v0.4.16",
+          "schemaLocation": "EEC_M_SimpleDataObjects_v0.4.16.xsd"
+        }
+      ],
+      "import_closed_locally": true,
+      "xmllint_compile": true,
+      "sha256": "25cbf5713d67d75d600c717418fdd6150efc59edee05d37c1cf956ac986ef597"
+    },
+    {
+      "filename": "EEC_R_DrugRegistrationDocDossierContentDetails_v1.3.0.xsd",
+      "version": "1.3.0",
+      "targetNamespace": "urn:EEC:R:DrugRegistrationDocDossierContentDetails:v1.3.0",
+      "root_elements": [
+        "DrugRegistrationDocDossierContentDetails"
+      ],
+      "imports": [
+        {
+          "namespace": "urn:EEC:M:ComplexDataObjects:v0.4.16",
+          "schemaLocation": "EEC_M_ComplexDataObjects_v0.4.16.xsd"
+        },
+        {
+          "namespace": "urn:EEC:M:HC:ComplexDataObjects:v1.4.3",
+          "schemaLocation": "EEC_M_HC_ComplexDataObjects_v1.4.3.xsd"
+        },
+        {
+          "namespace": "urn:EEC:M:HC:SimpleDataObjects:v1.4.3",
+          "schemaLocation": "EEC_M_HC_SimpleDataObjects_v1.4.3.xsd"
+        },
+        {
+          "namespace": "urn:EEC:M:SimpleDataObjects:v0.4.16",
+          "schemaLocation": "EEC_M_SimpleDataObjects_v0.4.16.xsd"
+        }
+      ],
+      "import_closed_locally": true,
+      "xmllint_compile": true,
+      "sha256": "f83c74fae6510555c0e326a96d11417b40ba97adfb9f0d7b1391dec0626ea405"
+    },
+    {
+      "filename": "EEC_R_HC_MM_01_DrugApprovalApplicationDetails_v1.2.0.xsd",
+      "version": "1.2.0",
+      "targetNamespace": "urn:EEC:R:HC:MM:01:DrugApprovalApplicationDetails:v1.2.0",
+      "root_elements": [
+        "DrugApprovalApplicationDetails"
+      ],
+      "imports": [
+        {
+          "namespace": "urn:EEC:M:ComplexDataObjects:v0.4.16",
+          "schemaLocation": "EEC_M_ComplexDataObjects_v0.4.16.xsd"
+        },
+        {
+          "namespace": "urn:EEC:M:HC:ComplexDataObjects:v1.4.0",
+          "schemaLocation": "EEC_M_HC_ComplexDataObjects_v1.4.0.xsd"
+        },
+        {
+          "namespace": "urn:EEC:M:HC:SimpleDataObjects:v1.4.0",
+          "schemaLocation": "EEC_M_HC_SimpleDataObjects_v1.4.0.xsd"
+        },
+        {
+          "namespace": "urn:EEC:M:SimpleDataObjects:v0.4.16",
+          "schemaLocation": "EEC_M_SimpleDataObjects_v0.4.16.xsd"
+        }
+      ],
+      "import_closed_locally": true,
+      "xmllint_compile": true,
+      "sha256": "668c947634e0593992f5e1fd8cf3c625455f80711a6c891c9a4ab64ad753cbab"
+    },
+    {
+      "filename": "EEC_R_HC_MM_01_DrugRegistrationDetails_v1.2.0.xsd",
+      "version": "1.2.0",
+      "targetNamespace": "urn:EEC:R:HC:MM:01:DrugRegistrationDetails:v1.2.0",
+      "root_elements": [
+        "DrugRegistrationDetails"
+      ],
+      "imports": [
+        {
+          "namespace": "urn:EEC:M:ComplexDataObjects:v0.4.16",
+          "schemaLocation": "EEC_M_ComplexDataObjects_v0.4.16.xsd"
+        },
+        {
+          "namespace": "urn:EEC:M:HC:ComplexDataObjects:v1.4.0",
+          "schemaLocation": "EEC_M_HC_ComplexDataObjects_v1.4.0.xsd"
+        },
+        {
+          "namespace": "urn:EEC:M:HC:SimpleDataObjects:v1.4.0",
+          "schemaLocation": "EEC_M_HC_SimpleDataObjects_v1.4.0.xsd"
+        },
+        {
+          "namespace": "urn:EEC:M:SimpleDataObjects:v0.4.16",
+          "schemaLocation": "EEC_M_SimpleDataObjects_v0.4.16.xsd"
+        }
+      ],
+      "import_closed_locally": true,
+      "xmllint_compile": true,
+      "sha256": "dc51f8883538a6c5e2165348bcf01a6b6c5134fca26a0a1304e6752b8048a70e"
+    },
+    {
+      "filename": "EEC_R_HC_MM_01_DrugRegistrationDocContentDetails_v1.2.0.xsd",
+      "version": "1.2.0",
+      "targetNamespace": "urn:EEC:R:HC:MM:01:DrugRegistrationDocContentDetails:v1.2.0",
+      "root_elements": [
+        "DrugRegistrationDocContentDetails"
+      ],
+      "imports": [
+        {
+          "namespace": "urn:EEC:M:ComplexDataObjects:v0.4.16",
+          "schemaLocation": "EEC_M_ComplexDataObjects_v0.4.16.xsd"
+        },
+        {
+          "namespace": "urn:EEC:M:HC:ComplexDataObjects:v1.4.0",
+          "schemaLocation": "EEC_M_HC_ComplexDataObjects_v1.4.0.xsd"
+        },
+        {
+          "namespace": "urn:EEC:M:HC:SimpleDataObjects:v1.4.0",
+          "schemaLocation": "EEC_M_HC_SimpleDataObjects_v1.4.0.xsd"
+        },
+        {
+          "namespace": "urn:EEC:M:SimpleDataObjects:v0.4.16",
+          "schemaLocation": "EEC_M_SimpleDataObjects_v0.4.16.xsd"
+        }
+      ],
+      "import_closed_locally": true,
+      "xmllint_compile": true,
+      "sha256": "25f8ca348cc7ed549ea2015497e22f9b9f791fbc942c60e7d003323c2b3a1663"
+    },
+    {
+      "filename": "EEC_R_HC_MM_01_DrugRegistrationNumberRequestDetails_v1.2.0.xsd",
+      "version": "1.2.0",
+      "targetNamespace": "urn:EEC:R:HC:MM:01:DrugRegistrationNumberRequestDetails:v1.2.0",
+      "root_elements": [
+        "DrugRegistrationNumberRequestDetails"
+      ],
+      "imports": [
+        {
+          "namespace": "urn:EEC:M:ComplexDataObjects:v0.4.16",
+          "schemaLocation": "EEC_M_ComplexDataObjects_v0.4.16.xsd"
+        },
+        {
+          "namespace": "urn:EEC:M:HC:ComplexDataObjects:v1.4.0",
+          "schemaLocation": "EEC_M_HC_ComplexDataObjects_v1.4.0.xsd"
+        },
+        {
+          "namespace": "urn:EEC:M:HC:SimpleDataObjects:v1.4.0",
+          "schemaLocation": "EEC_M_HC_SimpleDataObjects_v1.4.0.xsd"
+        },
+        {
+          "namespace": "urn:EEC:M:SimpleDataObjects:v0.4.16",
+          "schemaLocation": "EEC_M_SimpleDataObjects_v0.4.16.xsd"
+        }
+      ],
+      "import_closed_locally": true,
+      "xmllint_compile": true,
+      "sha256": "a2a14eba9e3d3766c08999cc86cfc8efbbcda45373aa73ff055a4ca0a0335996"
+    },
+    {
+      "filename": "EEC_R_HC_MM_01_DrugRegistrationStatusDetails_v1.2.0.xsd",
+      "version": "1.2.0",
+      "targetNamespace": "urn:EEC:R:HC:MM:01:DrugRegistrationStatusDetails:v1.2.0",
+      "root_elements": [
+        "DrugRegistrationStatusDetails"
+      ],
+      "imports": [
+        {
+          "namespace": "urn:EEC:M:ComplexDataObjects:v0.4.16",
+          "schemaLocation": "EEC_M_ComplexDataObjects_v0.4.16.xsd"
+        },
+        {
+          "namespace": "urn:EEC:M:HC:ComplexDataObjects:v1.4.0",
+          "schemaLocation": "EEC_M_HC_ComplexDataObjects_v1.4.0.xsd"
+        },
+        {
+          "namespace": "urn:EEC:M:HC:SimpleDataObjects:v1.4.0",
+          "schemaLocation": "EEC_M_HC_SimpleDataObjects_v1.4.0.xsd"
+        },
+        {
+          "namespace": "urn:EEC:M:SimpleDataObjects:v0.4.16",
+          "schemaLocation": "EEC_M_SimpleDataObjects_v0.4.16.xsd"
+        }
+      ],
+      "import_closed_locally": true,
+      "xmllint_compile": true,
+      "sha256": "81d92da16ec589e9726ec6e21a5652b28bd1733d14c8b8dbf539e8eae7020e5c"
+    },
+    {
+      "filename": "EEC_R_ProcessingResultDetails_v1.0.11.xsd",
+      "version": "1.0.11",
+      "targetNamespace": "urn:EEC:R:ProcessingResultDetails:v1.0.11",
+      "root_elements": [
+        "ProcessingResultDetails"
+      ],
+      "imports": [
+        {
+          "namespace": "urn:EEC:M:ComplexDataObjects:v0.4.16",
+          "schemaLocation": "EEC_M_ComplexDataObjects_v0.4.16.xsd"
+        },
+        {
+          "namespace": "urn:EEC:M:SimpleDataObjects:v0.4.16",
+          "schemaLocation": "EEC_M_SimpleDataObjects_v0.4.16.xsd"
+        }
+      ],
+      "import_closed_locally": true,
+      "xmllint_compile": true,
+      "sha256": "013057e868256bf987bc3188a96193915d6843bdf2bed0da521b269ab2957c41"
+    },
+    {
+      "filename": "EEC_R_ResourceStatusDetails_v1.0.11.xsd",
+      "version": "1.0.11",
+      "targetNamespace": "urn:EEC:R:ResourceStatusDetails:v1.0.11",
+      "root_elements": [
+        "ResourceStatusDetails"
+      ],
+      "imports": [
+        {
+          "namespace": "urn:EEC:M:ComplexDataObjects:v0.4.16",
+          "schemaLocation": "EEC_M_ComplexDataObjects_v0.4.16.xsd"
+        },
+        {
+          "namespace": "urn:EEC:M:SimpleDataObjects:v0.4.16",
+          "schemaLocation": "EEC_M_SimpleDataObjects_v0.4.16.xsd"
+        }
+      ],
+      "import_closed_locally": true,
+      "xmllint_compile": true,
+      "sha256": "950be7d8f3bc7313ec36f6c94dc73c3bda69b3781b7f9e07c6f2c088f12a088d"
+    }
+  ],
+  "op26_v130_required_roots": [
+    {
+      "structure_id": "R.HC.MM.01.001",
+      "expected_version": "1.3.0",
+      "root_element": "DrugRegistrationDetails",
+      "expected_namespace": "urn:EEC:R:HC:MM:01:DrugRegistrationDetails:v1.3.0",
+      "status": "SOURCE_BLOCKED"
+    },
+    {
+      "structure_id": "R.HC.MM.01.003",
+      "expected_version": "1.3.0",
+      "root_element": "DrugRegistrationDocContentDetails",
+      "expected_namespace": "urn:EEC:R:HC:MM:01:DrugRegistrationDocContentDetails:v1.3.0",
+      "status": "SOURCE_BLOCKED"
+    },
+    {
+      "structure_id": "R.HC.MM.01.004",
+      "expected_version": "1.3.0",
+      "root_element": "DrugRegistrationNumberRequestDetails",
+      "expected_namespace": "urn:EEC:R:HC:MM:01:DrugRegistrationNumberRequestDetails:v1.3.0",
+      "status": "SOURCE_BLOCKED"
+    },
+    {
+      "structure_id": "R.HC.MM.01.006",
+      "expected_version": "1.3.0",
+      "root_element": "DrugApprovalApplicationRegistrationDossierDetails",
+      "expected_namespace": "urn:EEC:R:HC:MM:01:DrugApprovalApplicationRegistrationDossierDetails:v1.3.0",
+      "status": "SOURCE_BLOCKED"
+    },
+    {
+      "structure_id": "R.HC.MM.01.007",
+      "expected_version": "1.3.0",
+      "root_element": "DrugRegistrationStatusDetails",
+      "expected_namespace": "urn:EEC:R:HC:MM:01:DrugRegistrationStatusDetails:v1.3.0",
+      "status": "SOURCE_BLOCKED"
+    },
+    {
+      "structure_id": "R.006",
+      "expected_version": "Y.Y.Y",
+      "root_element": "ProcessingResultDetails",
+      "expected_namespace": "urn:EEC:R:ProcessingResultDetails:v<approved>",
+      "status": "SOURCE_BLOCKED"
+    },
+    {
+      "structure_id": "R.007",
+      "expected_version": "Y.Y.Y",
+      "root_element": "ResourceStatusDetails",
+      "expected_namespace": "urn:EEC:R:ResourceStatusDetails:v<approved>",
+      "status": "SOURCE_BLOCKED"
+    }
+  ]
+}
