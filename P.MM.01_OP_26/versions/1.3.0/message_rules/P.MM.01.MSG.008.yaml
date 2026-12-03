@@ -39,9 +39,19 @@
   ],
   "structured_rules": [
     {
-      "rule_id": "P.MM.01.MSG.008.SOURCE_ROW.1.DEFERRED",
+      "kind": "field_constraint",
+      "operation": "REQUIRED",
+      "target": "DrugRegistrationDetails/DrugCountryRegistrationDetails/DrugDocumentsDetails/DrugUsageInstructionDetails/DocUUId",
+      "ancestors": [
+        "DrugRegistrationDetails",
+        "DrugRegistrationDetails/DrugCountryRegistrationDetails",
+        "DrugRegistrationDetails/DrugCountryRegistrationDetails/DrugDocumentsDetails",
+        "DrugRegistrationDetails/DrugCountryRegistrationDetails/DrugDocumentsDetails/DrugUsageInstructionDetails"
+      ],
+      "container": false,
+      "rule_id": "P.MM.01.MSG.008.SOURCE_ROW.1.DOC_UUID_1",
       "source_row_id": "P.MM.01.MSG.008.SOURCE_ROW.1",
-      "kind": "unresolved_normative_requirement",
+      "message_code": "P.MM.01.MSG.008",
       "source_refs": [
         {
           "source_id": "SRC-PMM01-140",
@@ -55,7 +65,158 @@
           "version_context": "P.MM.01 1.3.0; amendments 140/2025 and 77/2026"
         }
       ],
-      "diagnostic": "AMBIGUOUS_OR_MISSING_QNAME_CONTEXT"
+      "diagnostic": "P.MM.01.MSG.008: REQUIRED DrugRegistrationDetails/DrugCountryRegistrationDetails/DrugDocumentsDetails/DrugUsageInstructionDetails/DocUUId",
+      "error_code": "NORMATIVE_FIELD_CONSTRAINT"
+    },
+    {
+      "kind": "field_constraint",
+      "operation": "REQUIRED",
+      "target": "DrugRegistrationDetails/DrugCountryRegistrationDetails/DrugDocumentsDetails/DrugGeneralCharacteristicDetails/DocUUId",
+      "ancestors": [
+        "DrugRegistrationDetails",
+        "DrugRegistrationDetails/DrugCountryRegistrationDetails",
+        "DrugRegistrationDetails/DrugCountryRegistrationDetails/DrugDocumentsDetails",
+        "DrugRegistrationDetails/DrugCountryRegistrationDetails/DrugDocumentsDetails/DrugGeneralCharacteristicDetails"
+      ],
+      "container": false,
+      "rule_id": "P.MM.01.MSG.008.SOURCE_ROW.1.DOC_UUID_2",
+      "source_row_id": "P.MM.01.MSG.008.SOURCE_ROW.1",
+      "message_code": "P.MM.01.MSG.008",
+      "source_refs": [
+        {
+          "source_id": "SRC-PMM01-140",
+          "document": "https://docs.eaeunion.org/documents/446/10427/",
+          "location": "Official Word attachment, table_index=154; 41. Требования к заполнению реквизитов электронных документов (сведений) «Сведения о регистрации лекарственного препарата» (R.HC.MM.01.001), передаваемых в сообщении «Актуальные сведения из единого реестра» (P.MM.01.MSG.008), приведены в таблице 29. / Таблица 29 / Требования к заполнению реквизитов электронных документов (сведений) «Сведения о регистрации лекарственного препарата» (R.HC.MM.01.001), передаваемых в сообщении «Актуальные сведения из единого реестра» (P.MM.01.MSG.008)",
+          "status": "CONFIRMED",
+          "table": "29",
+          "page": 322,
+          "section": "page uses absolute PDF page number; Word table_index is authoritative locator within attachment",
+          "item": "1",
+          "version_context": "P.MM.01 1.3.0; amendments 140/2025 and 77/2026"
+        }
+      ],
+      "diagnostic": "P.MM.01.MSG.008: REQUIRED DrugRegistrationDetails/DrugCountryRegistrationDetails/DrugDocumentsDetails/DrugGeneralCharacteristicDetails/DocUUId",
+      "error_code": "NORMATIVE_FIELD_CONSTRAINT"
+    },
+    {
+      "kind": "field_constraint",
+      "operation": "REQUIRED",
+      "target": "DrugRegistrationDetails/DrugCountryRegistrationDetails/DrugDocumentsDetails/DrugPackageLayoutDetails/DocUUId",
+      "ancestors": [
+        "DrugRegistrationDetails",
+        "DrugRegistrationDetails/DrugCountryRegistrationDetails",
+        "DrugRegistrationDetails/DrugCountryRegistrationDetails/DrugDocumentsDetails",
+        "DrugRegistrationDetails/DrugCountryRegistrationDetails/DrugDocumentsDetails/DrugPackageLayoutDetails"
+      ],
+      "container": false,
+      "rule_id": "P.MM.01.MSG.008.SOURCE_ROW.1.DOC_UUID_3",
+      "source_row_id": "P.MM.01.MSG.008.SOURCE_ROW.1",
+      "message_code": "P.MM.01.MSG.008",
+      "source_refs": [
+        {
+          "source_id": "SRC-PMM01-140",
+          "document": "https://docs.eaeunion.org/documents/446/10427/",
+          "location": "Official Word attachment, table_index=154; 41. Требования к заполнению реквизитов электронных документов (сведений) «Сведения о регистрации лекарственного препарата» (R.HC.MM.01.001), передаваемых в сообщении «Актуальные сведения из единого реестра» (P.MM.01.MSG.008), приведены в таблице 29. / Таблица 29 / Требования к заполнению реквизитов электронных документов (сведений) «Сведения о регистрации лекарственного препарата» (R.HC.MM.01.001), передаваемых в сообщении «Актуальные сведения из единого реестра» (P.MM.01.MSG.008)",
+          "status": "CONFIRMED",
+          "table": "29",
+          "page": 322,
+          "section": "page uses absolute PDF page number; Word table_index is authoritative locator within attachment",
+          "item": "1",
+          "version_context": "P.MM.01 1.3.0; amendments 140/2025 and 77/2026"
+        }
+      ],
+      "diagnostic": "P.MM.01.MSG.008: REQUIRED DrugRegistrationDetails/DrugCountryRegistrationDetails/DrugDocumentsDetails/DrugPackageLayoutDetails/DocUUId",
+      "error_code": "NORMATIVE_FIELD_CONSTRAINT"
+    },
+    {
+      "kind": "field_constraint",
+      "operation": "REQUIRED",
+      "target": "DrugRegistrationDetails/DrugCountryRegistrationDetails/DrugDocumentsDetails/ExpertReportDetails/DocUUId",
+      "ancestors": [
+        "DrugRegistrationDetails",
+        "DrugRegistrationDetails/DrugCountryRegistrationDetails",
+        "DrugRegistrationDetails/DrugCountryRegistrationDetails/DrugDocumentsDetails",
+        "DrugRegistrationDetails/DrugCountryRegistrationDetails/DrugDocumentsDetails/ExpertReportDetails"
+      ],
+      "container": false,
+      "rule_id": "P.MM.01.MSG.008.SOURCE_ROW.1.DOC_UUID_4",
+      "source_row_id": "P.MM.01.MSG.008.SOURCE_ROW.1",
+      "message_code": "P.MM.01.MSG.008",
+      "source_refs": [
+        {
+          "source_id": "SRC-PMM01-140",
+          "document": "https://docs.eaeunion.org/documents/446/10427/",
+          "location": "Official Word attachment, table_index=154; 41. Требования к заполнению реквизитов электронных документов (сведений) «Сведения о регистрации лекарственного препарата» (R.HC.MM.01.001), передаваемых в сообщении «Актуальные сведения из единого реестра» (P.MM.01.MSG.008), приведены в таблице 29. / Таблица 29 / Требования к заполнению реквизитов электронных документов (сведений) «Сведения о регистрации лекарственного препарата» (R.HC.MM.01.001), передаваемых в сообщении «Актуальные сведения из единого реестра» (P.MM.01.MSG.008)",
+          "status": "CONFIRMED",
+          "table": "29",
+          "page": 322,
+          "section": "page uses absolute PDF page number; Word table_index is authoritative locator within attachment",
+          "item": "1",
+          "version_context": "P.MM.01 1.3.0; amendments 140/2025 and 77/2026"
+        }
+      ],
+      "diagnostic": "P.MM.01.MSG.008: REQUIRED DrugRegistrationDetails/DrugCountryRegistrationDetails/DrugDocumentsDetails/ExpertReportDetails/DocUUId",
+      "error_code": "NORMATIVE_FIELD_CONSTRAINT"
+    },
+    {
+      "kind": "field_constraint",
+      "operation": "REQUIRED",
+      "target": "DrugRegistrationDetails/DrugCountryRegistrationDetails/DrugDocumentsDetails/RiskManagementPlanDetails/DocUUId",
+      "ancestors": [
+        "DrugRegistrationDetails",
+        "DrugRegistrationDetails/DrugCountryRegistrationDetails",
+        "DrugRegistrationDetails/DrugCountryRegistrationDetails/DrugDocumentsDetails",
+        "DrugRegistrationDetails/DrugCountryRegistrationDetails/DrugDocumentsDetails/RiskManagementPlanDetails"
+      ],
+      "container": false,
+      "rule_id": "P.MM.01.MSG.008.SOURCE_ROW.1.DOC_UUID_5",
+      "source_row_id": "P.MM.01.MSG.008.SOURCE_ROW.1",
+      "message_code": "P.MM.01.MSG.008",
+      "source_refs": [
+        {
+          "source_id": "SRC-PMM01-140",
+          "document": "https://docs.eaeunion.org/documents/446/10427/",
+          "location": "Official Word attachment, table_index=154; 41. Требования к заполнению реквизитов электронных документов (сведений) «Сведения о регистрации лекарственного препарата» (R.HC.MM.01.001), передаваемых в сообщении «Актуальные сведения из единого реестра» (P.MM.01.MSG.008), приведены в таблице 29. / Таблица 29 / Требования к заполнению реквизитов электронных документов (сведений) «Сведения о регистрации лекарственного препарата» (R.HC.MM.01.001), передаваемых в сообщении «Актуальные сведения из единого реестра» (P.MM.01.MSG.008)",
+          "status": "CONFIRMED",
+          "table": "29",
+          "page": 322,
+          "section": "page uses absolute PDF page number; Word table_index is authoritative locator within attachment",
+          "item": "1",
+          "version_context": "P.MM.01 1.3.0; amendments 140/2025 and 77/2026"
+        }
+      ],
+      "diagnostic": "P.MM.01.MSG.008: REQUIRED DrugRegistrationDetails/DrugCountryRegistrationDetails/DrugDocumentsDetails/RiskManagementPlanDetails/DocUUId",
+      "error_code": "NORMATIVE_FIELD_CONSTRAINT"
+    },
+    {
+      "kind": "field_constraint",
+      "operation": "REQUIRED",
+      "target": "DrugRegistrationDetails/DrugCountryRegistrationDetails/DrugDocumentsDetails/QualityRegulatoryDocDetails/DocUUId",
+      "ancestors": [
+        "DrugRegistrationDetails",
+        "DrugRegistrationDetails/DrugCountryRegistrationDetails",
+        "DrugRegistrationDetails/DrugCountryRegistrationDetails/DrugDocumentsDetails",
+        "DrugRegistrationDetails/DrugCountryRegistrationDetails/DrugDocumentsDetails/QualityRegulatoryDocDetails"
+      ],
+      "container": false,
+      "rule_id": "P.MM.01.MSG.008.SOURCE_ROW.1.DOC_UUID_6",
+      "source_row_id": "P.MM.01.MSG.008.SOURCE_ROW.1",
+      "message_code": "P.MM.01.MSG.008",
+      "source_refs": [
+        {
+          "source_id": "SRC-PMM01-140",
+          "document": "https://docs.eaeunion.org/documents/446/10427/",
+          "location": "Official Word attachment, table_index=154; 41. Требования к заполнению реквизитов электронных документов (сведений) «Сведения о регистрации лекарственного препарата» (R.HC.MM.01.001), передаваемых в сообщении «Актуальные сведения из единого реестра» (P.MM.01.MSG.008), приведены в таблице 29. / Таблица 29 / Требования к заполнению реквизитов электронных документов (сведений) «Сведения о регистрации лекарственного препарата» (R.HC.MM.01.001), передаваемых в сообщении «Актуальные сведения из единого реестра» (P.MM.01.MSG.008)",
+          "status": "CONFIRMED",
+          "table": "29",
+          "page": 322,
+          "section": "page uses absolute PDF page number; Word table_index is authoritative locator within attachment",
+          "item": "1",
+          "version_context": "P.MM.01 1.3.0; amendments 140/2025 and 77/2026"
+        }
+      ],
+      "diagnostic": "P.MM.01.MSG.008: REQUIRED DrugRegistrationDetails/DrugCountryRegistrationDetails/DrugDocumentsDetails/QualityRegulatoryDocDetails/DocUUId",
+      "error_code": "NORMATIVE_FIELD_CONSTRAINT"
     }
   ]
 }

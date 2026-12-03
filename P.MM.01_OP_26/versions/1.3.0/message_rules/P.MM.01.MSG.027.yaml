@@ -217,9 +217,16 @@
       "error_code": "NORMATIVE_FIELD_CONSTRAINT"
     },
     {
-      "rule_id": "P.MM.01.MSG.027.SOURCE_ROW.3.DEFERRED",
+      "kind": "field_constraint",
+      "operation": "REQUIRED",
+      "target": "RegistrationDossierDocDetails/DocUUId",
+      "ancestors": [
+        "RegistrationDossierDocDetails"
+      ],
+      "container": false,
+      "rule_id": "P.MM.01.MSG.027.SOURCE_ROW.3.Ab80572b5b071",
       "source_row_id": "P.MM.01.MSG.027.SOURCE_ROW.3",
-      "kind": "unresolved_normative_requirement",
+      "message_code": "P.MM.01.MSG.027",
       "source_refs": [
         {
           "source_id": "SRC-PMM01-140",
@@ -233,7 +240,548 @@
           "version_context": "P.MM.01 1.3.0; amendments 140/2025 and 77/2026"
         }
       ],
-      "diagnostic": "AMBIGUOUS_OR_MISSING_QNAME_CONTEXT"
+      "diagnostic": "P.MM.01.MSG.027: REQUIRED RegistrationDossierDocDetails/DocUUId",
+      "error_code": "NORMATIVE_FIELD_CONSTRAINT"
+    },
+    {
+      "kind": "field_constraint",
+      "operation": "FORBIDDEN",
+      "target": "RegistrationDossierDocDetails/RegistrationFileIndicator",
+      "ancestors": [
+        "RegistrationDossierDocDetails"
+      ],
+      "container": false,
+      "rule_id": "P.MM.01.MSG.027.SOURCE_ROW.3.A94e788492162",
+      "source_row_id": "P.MM.01.MSG.027.SOURCE_ROW.3",
+      "message_code": "P.MM.01.MSG.027",
+      "source_refs": [
+        {
+          "source_id": "SRC-PMM01-140",
+          "document": "https://docs.eaeunion.org/documents/446/10427/",
+          "location": "Official Word attachment, table_index=165; 52. Требования к заполнению реквизитов электронных документов (сведений) «Сведения регистрационного дела или регистрационного досье на лекарственный препарат» (R.HC.MM.01.003), передаваемых в сообщении «Запрос сведений о размещенном в едином реестре документе» (P.MM.01.MSG.027), приведены в таблице 40. / Таблица 40 / Требования к заполнению реквизитов электронных документов (сведений) «Сведения регистрационного дела или регистрационного досье на лекарственный препарат» (R.HC.MM.01.003), передаваемых в сообщении «Запрос сведений о размещенном в едином реестре документе» (P.MM.01.MSG.027)",
+          "status": "CONFIRMED",
+          "table": "40",
+          "page": null,
+          "section": "page uses absolute PDF page number; Word table_index is authoritative locator within attachment",
+          "item": "3",
+          "version_context": "P.MM.01 1.3.0; amendments 140/2025 and 77/2026"
+        }
+      ],
+      "diagnostic": "P.MM.01.MSG.027: FORBIDDEN RegistrationDossierDocDetails/RegistrationFileIndicator",
+      "error_code": "NORMATIVE_FIELD_CONSTRAINT"
+    },
+    {
+      "kind": "field_constraint",
+      "operation": "FORBIDDEN",
+      "target": "RegistrationDossierDocDetails/DocId",
+      "ancestors": [
+        "RegistrationDossierDocDetails"
+      ],
+      "container": false,
+      "rule_id": "P.MM.01.MSG.027.SOURCE_ROW.3.Aaaca295cbbd7",
+      "source_row_id": "P.MM.01.MSG.027.SOURCE_ROW.3",
+      "message_code": "P.MM.01.MSG.027",
+      "source_refs": [
+        {
+          "source_id": "SRC-PMM01-140",
+          "document": "https://docs.eaeunion.org/documents/446/10427/",
+          "location": "Official Word attachment, table_index=165; 52. Требования к заполнению реквизитов электронных документов (сведений) «Сведения регистрационного дела или регистрационного досье на лекарственный препарат» (R.HC.MM.01.003), передаваемых в сообщении «Запрос сведений о размещенном в едином реестре документе» (P.MM.01.MSG.027), приведены в таблице 40. / Таблица 40 / Требования к заполнению реквизитов электронных документов (сведений) «Сведения регистрационного дела или регистрационного досье на лекарственный препарат» (R.HC.MM.01.003), передаваемых в сообщении «Запрос сведений о размещенном в едином реестре документе» (P.MM.01.MSG.027)",
+          "status": "CONFIRMED",
+          "table": "40",
+          "page": null,
+          "section": "page uses absolute PDF page number; Word table_index is authoritative locator within attachment",
+          "item": "3",
+          "version_context": "P.MM.01 1.3.0; amendments 140/2025 and 77/2026"
+        }
+      ],
+      "diagnostic": "P.MM.01.MSG.027: FORBIDDEN RegistrationDossierDocDetails/DocId",
+      "error_code": "NORMATIVE_FIELD_CONSTRAINT"
+    },
+    {
+      "kind": "field_constraint",
+      "operation": "FORBIDDEN",
+      "target": "RegistrationDossierDocDetails/DocName",
+      "ancestors": [
+        "RegistrationDossierDocDetails"
+      ],
+      "container": false,
+      "rule_id": "P.MM.01.MSG.027.SOURCE_ROW.3.A91b6d176b8b8",
+      "source_row_id": "P.MM.01.MSG.027.SOURCE_ROW.3",
+      "message_code": "P.MM.01.MSG.027",
+      "source_refs": [
+        {
+          "source_id": "SRC-PMM01-140",
+          "document": "https://docs.eaeunion.org/documents/446/10427/",
+          "location": "Official Word attachment, table_index=165; 52. Требования к заполнению реквизитов электронных документов (сведений) «Сведения регистрационного дела или регистрационного досье на лекарственный препарат» (R.HC.MM.01.003), передаваемых в сообщении «Запрос сведений о размещенном в едином реестре документе» (P.MM.01.MSG.027), приведены в таблице 40. / Таблица 40 / Требования к заполнению реквизитов электронных документов (сведений) «Сведения регистрационного дела или регистрационного досье на лекарственный препарат» (R.HC.MM.01.003), передаваемых в сообщении «Запрос сведений о размещенном в едином реестре документе» (P.MM.01.MSG.027)",
+          "status": "CONFIRMED",
+          "table": "40",
+          "page": null,
+          "section": "page uses absolute PDF page number; Word table_index is authoritative locator within attachment",
+          "item": "3",
+          "version_context": "P.MM.01 1.3.0; amendments 140/2025 and 77/2026"
+        }
+      ],
+      "diagnostic": "P.MM.01.MSG.027: FORBIDDEN RegistrationDossierDocDetails/DocName",
+      "error_code": "NORMATIVE_FIELD_CONSTRAINT"
+    },
+    {
+      "kind": "field_constraint",
+      "operation": "FORBIDDEN",
+      "target": "RegistrationDossierDocDetails/DrugRegistrationDocCode",
+      "ancestors": [
+        "RegistrationDossierDocDetails"
+      ],
+      "container": false,
+      "rule_id": "P.MM.01.MSG.027.SOURCE_ROW.3.A0247a6302c12",
+      "source_row_id": "P.MM.01.MSG.027.SOURCE_ROW.3",
+      "message_code": "P.MM.01.MSG.027",
+      "source_refs": [
+        {
+          "source_id": "SRC-PMM01-140",
+          "document": "https://docs.eaeunion.org/documents/446/10427/",
+          "location": "Official Word attachment, table_index=165; 52. Требования к заполнению реквизитов электронных документов (сведений) «Сведения регистрационного дела или регистрационного досье на лекарственный препарат» (R.HC.MM.01.003), передаваемых в сообщении «Запрос сведений о размещенном в едином реестре документе» (P.MM.01.MSG.027), приведены в таблице 40. / Таблица 40 / Требования к заполнению реквизитов электронных документов (сведений) «Сведения регистрационного дела или регистрационного досье на лекарственный препарат» (R.HC.MM.01.003), передаваемых в сообщении «Запрос сведений о размещенном в едином реестре документе» (P.MM.01.MSG.027)",
+          "status": "CONFIRMED",
+          "table": "40",
+          "page": null,
+          "section": "page uses absolute PDF page number; Word table_index is authoritative locator within attachment",
+          "item": "3",
+          "version_context": "P.MM.01 1.3.0; amendments 140/2025 and 77/2026"
+        }
+      ],
+      "diagnostic": "P.MM.01.MSG.027: FORBIDDEN RegistrationDossierDocDetails/DrugRegistrationDocCode",
+      "error_code": "NORMATIVE_FIELD_CONSTRAINT"
+    },
+    {
+      "kind": "field_constraint",
+      "operation": "FORBIDDEN",
+      "target": "RegistrationDossierDocDetails/DrugRegistrationDocName",
+      "ancestors": [
+        "RegistrationDossierDocDetails"
+      ],
+      "container": false,
+      "rule_id": "P.MM.01.MSG.027.SOURCE_ROW.3.Adf872edbde7e",
+      "source_row_id": "P.MM.01.MSG.027.SOURCE_ROW.3",
+      "message_code": "P.MM.01.MSG.027",
+      "source_refs": [
+        {
+          "source_id": "SRC-PMM01-140",
+          "document": "https://docs.eaeunion.org/documents/446/10427/",
+          "location": "Official Word attachment, table_index=165; 52. Требования к заполнению реквизитов электронных документов (сведений) «Сведения регистрационного дела или регистрационного досье на лекарственный препарат» (R.HC.MM.01.003), передаваемых в сообщении «Запрос сведений о размещенном в едином реестре документе» (P.MM.01.MSG.027), приведены в таблице 40. / Таблица 40 / Требования к заполнению реквизитов электронных документов (сведений) «Сведения регистрационного дела или регистрационного досье на лекарственный препарат» (R.HC.MM.01.003), передаваемых в сообщении «Запрос сведений о размещенном в едином реестре документе» (P.MM.01.MSG.027)",
+          "status": "CONFIRMED",
+          "table": "40",
+          "page": null,
+          "section": "page uses absolute PDF page number; Word table_index is authoritative locator within attachment",
+          "item": "3",
+          "version_context": "P.MM.01 1.3.0; amendments 140/2025 and 77/2026"
+        }
+      ],
+      "diagnostic": "P.MM.01.MSG.027: FORBIDDEN RegistrationDossierDocDetails/DrugRegistrationDocName",
+      "error_code": "NORMATIVE_FIELD_CONSTRAINT"
+    },
+    {
+      "kind": "field_constraint",
+      "operation": "FORBIDDEN",
+      "target": "RegistrationDossierDocDetails/DrugRegistrationFileCode",
+      "ancestors": [
+        "RegistrationDossierDocDetails"
+      ],
+      "container": false,
+      "rule_id": "P.MM.01.MSG.027.SOURCE_ROW.3.Ae4050bf9e890",
+      "source_row_id": "P.MM.01.MSG.027.SOURCE_ROW.3",
+      "message_code": "P.MM.01.MSG.027",
+      "source_refs": [
+        {
+          "source_id": "SRC-PMM01-140",
+          "document": "https://docs.eaeunion.org/documents/446/10427/",
+          "location": "Official Word attachment, table_index=165; 52. Требования к заполнению реквизитов электронных документов (сведений) «Сведения регистрационного дела или регистрационного досье на лекарственный препарат» (R.HC.MM.01.003), передаваемых в сообщении «Запрос сведений о размещенном в едином реестре документе» (P.MM.01.MSG.027), приведены в таблице 40. / Таблица 40 / Требования к заполнению реквизитов электронных документов (сведений) «Сведения регистрационного дела или регистрационного досье на лекарственный препарат» (R.HC.MM.01.003), передаваемых в сообщении «Запрос сведений о размещенном в едином реестре документе» (P.MM.01.MSG.027)",
+          "status": "CONFIRMED",
+          "table": "40",
+          "page": null,
+          "section": "page uses absolute PDF page number; Word table_index is authoritative locator within attachment",
+          "item": "3",
+          "version_context": "P.MM.01 1.3.0; amendments 140/2025 and 77/2026"
+        }
+      ],
+      "diagnostic": "P.MM.01.MSG.027: FORBIDDEN RegistrationDossierDocDetails/DrugRegistrationFileCode",
+      "error_code": "NORMATIVE_FIELD_CONSTRAINT"
+    },
+    {
+      "kind": "field_constraint",
+      "operation": "FORBIDDEN",
+      "target": "RegistrationDossierDocDetails/DrugRegistrationFileName",
+      "ancestors": [
+        "RegistrationDossierDocDetails"
+      ],
+      "container": false,
+      "rule_id": "P.MM.01.MSG.027.SOURCE_ROW.3.Ad492badfe126",
+      "source_row_id": "P.MM.01.MSG.027.SOURCE_ROW.3",
+      "message_code": "P.MM.01.MSG.027",
+      "source_refs": [
+        {
+          "source_id": "SRC-PMM01-140",
+          "document": "https://docs.eaeunion.org/documents/446/10427/",
+          "location": "Official Word attachment, table_index=165; 52. Требования к заполнению реквизитов электронных документов (сведений) «Сведения регистрационного дела или регистрационного досье на лекарственный препарат» (R.HC.MM.01.003), передаваемых в сообщении «Запрос сведений о размещенном в едином реестре документе» (P.MM.01.MSG.027), приведены в таблице 40. / Таблица 40 / Требования к заполнению реквизитов электронных документов (сведений) «Сведения регистрационного дела или регистрационного досье на лекарственный препарат» (R.HC.MM.01.003), передаваемых в сообщении «Запрос сведений о размещенном в едином реестре документе» (P.MM.01.MSG.027)",
+          "status": "CONFIRMED",
+          "table": "40",
+          "page": null,
+          "section": "page uses absolute PDF page number; Word table_index is authoritative locator within attachment",
+          "item": "3",
+          "version_context": "P.MM.01 1.3.0; amendments 140/2025 and 77/2026"
+        }
+      ],
+      "diagnostic": "P.MM.01.MSG.027: FORBIDDEN RegistrationDossierDocDetails/DrugRegistrationFileName",
+      "error_code": "NORMATIVE_FIELD_CONSTRAINT"
+    },
+    {
+      "kind": "field_constraint",
+      "operation": "FORBIDDEN",
+      "target": "RegistrationDossierDocDetails/DocCreationDate",
+      "ancestors": [
+        "RegistrationDossierDocDetails"
+      ],
+      "container": false,
+      "rule_id": "P.MM.01.MSG.027.SOURCE_ROW.3.A648645ee7295",
+      "source_row_id": "P.MM.01.MSG.027.SOURCE_ROW.3",
+      "message_code": "P.MM.01.MSG.027",
+      "source_refs": [
+        {
+          "source_id": "SRC-PMM01-140",
+          "document": "https://docs.eaeunion.org/documents/446/10427/",
+          "location": "Official Word attachment, table_index=165; 52. Требования к заполнению реквизитов электронных документов (сведений) «Сведения регистрационного дела или регистрационного досье на лекарственный препарат» (R.HC.MM.01.003), передаваемых в сообщении «Запрос сведений о размещенном в едином реестре документе» (P.MM.01.MSG.027), приведены в таблице 40. / Таблица 40 / Требования к заполнению реквизитов электронных документов (сведений) «Сведения регистрационного дела или регистрационного досье на лекарственный препарат» (R.HC.MM.01.003), передаваемых в сообщении «Запрос сведений о размещенном в едином реестре документе» (P.MM.01.MSG.027)",
+          "status": "CONFIRMED",
+          "table": "40",
+          "page": null,
+          "section": "page uses absolute PDF page number; Word table_index is authoritative locator within attachment",
+          "item": "3",
+          "version_context": "P.MM.01 1.3.0; amendments 140/2025 and 77/2026"
+        }
+      ],
+      "diagnostic": "P.MM.01.MSG.027: FORBIDDEN RegistrationDossierDocDetails/DocCreationDate",
+      "error_code": "NORMATIVE_FIELD_CONSTRAINT"
+    },
+    {
+      "kind": "field_constraint",
+      "operation": "FORBIDDEN",
+      "target": "RegistrationDossierDocDetails/DocValidityDate",
+      "ancestors": [
+        "RegistrationDossierDocDetails"
+      ],
+      "container": false,
+      "rule_id": "P.MM.01.MSG.027.SOURCE_ROW.3.Af6ffd0a8dca2",
+      "source_row_id": "P.MM.01.MSG.027.SOURCE_ROW.3",
+      "message_code": "P.MM.01.MSG.027",
+      "source_refs": [
+        {
+          "source_id": "SRC-PMM01-140",
+          "document": "https://docs.eaeunion.org/documents/446/10427/",
+          "location": "Official Word attachment, table_index=165; 52. Требования к заполнению реквизитов электронных документов (сведений) «Сведения регистрационного дела или регистрационного досье на лекарственный препарат» (R.HC.MM.01.003), передаваемых в сообщении «Запрос сведений о размещенном в едином реестре документе» (P.MM.01.MSG.027), приведены в таблице 40. / Таблица 40 / Требования к заполнению реквизитов электронных документов (сведений) «Сведения регистрационного дела или регистрационного досье на лекарственный препарат» (R.HC.MM.01.003), передаваемых в сообщении «Запрос сведений о размещенном в едином реестре документе» (P.MM.01.MSG.027)",
+          "status": "CONFIRMED",
+          "table": "40",
+          "page": null,
+          "section": "page uses absolute PDF page number; Word table_index is authoritative locator within attachment",
+          "item": "3",
+          "version_context": "P.MM.01 1.3.0; amendments 140/2025 and 77/2026"
+        }
+      ],
+      "diagnostic": "P.MM.01.MSG.027: FORBIDDEN RegistrationDossierDocDetails/DocValidityDate",
+      "error_code": "NORMATIVE_FIELD_CONSTRAINT"
+    },
+    {
+      "kind": "field_constraint",
+      "operation": "FORBIDDEN",
+      "target": "RegistrationDossierDocDetails/BusinessEntityName",
+      "ancestors": [
+        "RegistrationDossierDocDetails"
+      ],
+      "container": false,
+      "rule_id": "P.MM.01.MSG.027.SOURCE_ROW.3.A09c0927ac193",
+      "source_row_id": "P.MM.01.MSG.027.SOURCE_ROW.3",
+      "message_code": "P.MM.01.MSG.027",
+      "source_refs": [
+        {
+          "source_id": "SRC-PMM01-140",
+          "document": "https://docs.eaeunion.org/documents/446/10427/",
+          "location": "Official Word attachment, table_index=165; 52. Требования к заполнению реквизитов электронных документов (сведений) «Сведения регистрационного дела или регистрационного досье на лекарственный препарат» (R.HC.MM.01.003), передаваемых в сообщении «Запрос сведений о размещенном в едином реестре документе» (P.MM.01.MSG.027), приведены в таблице 40. / Таблица 40 / Требования к заполнению реквизитов электронных документов (сведений) «Сведения регистрационного дела или регистрационного досье на лекарственный препарат» (R.HC.MM.01.003), передаваемых в сообщении «Запрос сведений о размещенном в едином реестре документе» (P.MM.01.MSG.027)",
+          "status": "CONFIRMED",
+          "table": "40",
+          "page": null,
+          "section": "page uses absolute PDF page number; Word table_index is authoritative locator within attachment",
+          "item": "3",
+          "version_context": "P.MM.01 1.3.0; amendments 140/2025 and 77/2026"
+        }
+      ],
+      "diagnostic": "P.MM.01.MSG.027: FORBIDDEN RegistrationDossierDocDetails/BusinessEntityName",
+      "error_code": "NORMATIVE_FIELD_CONSTRAINT"
+    },
+    {
+      "kind": "field_constraint",
+      "operation": "FORBIDDEN",
+      "target": "RegistrationDossierDocDetails/DrugAttributeEnumText",
+      "ancestors": [
+        "RegistrationDossierDocDetails"
+      ],
+      "container": false,
+      "rule_id": "P.MM.01.MSG.027.SOURCE_ROW.3.A7c4cbeb44e09",
+      "source_row_id": "P.MM.01.MSG.027.SOURCE_ROW.3",
+      "message_code": "P.MM.01.MSG.027",
+      "source_refs": [
+        {
+          "source_id": "SRC-PMM01-140",
+          "document": "https://docs.eaeunion.org/documents/446/10427/",
+          "location": "Official Word attachment, table_index=165; 52. Требования к заполнению реквизитов электронных документов (сведений) «Сведения регистрационного дела или регистрационного досье на лекарственный препарат» (R.HC.MM.01.003), передаваемых в сообщении «Запрос сведений о размещенном в едином реестре документе» (P.MM.01.MSG.027), приведены в таблице 40. / Таблица 40 / Требования к заполнению реквизитов электронных документов (сведений) «Сведения регистрационного дела или регистрационного досье на лекарственный препарат» (R.HC.MM.01.003), передаваемых в сообщении «Запрос сведений о размещенном в едином реестре документе» (P.MM.01.MSG.027)",
+          "status": "CONFIRMED",
+          "table": "40",
+          "page": null,
+          "section": "page uses absolute PDF page number; Word table_index is authoritative locator within attachment",
+          "item": "3",
+          "version_context": "P.MM.01 1.3.0; amendments 140/2025 and 77/2026"
+        }
+      ],
+      "diagnostic": "P.MM.01.MSG.027: FORBIDDEN RegistrationDossierDocDetails/DrugAttributeEnumText",
+      "error_code": "NORMATIVE_FIELD_CONSTRAINT"
+    },
+    {
+      "kind": "field_constraint",
+      "operation": "FORBIDDEN",
+      "target": "RegistrationDossierDocDetails/DocCopyBinaryText",
+      "ancestors": [
+        "RegistrationDossierDocDetails"
+      ],
+      "container": false,
+      "rule_id": "P.MM.01.MSG.027.SOURCE_ROW.3.A6bcdefe46fe9",
+      "source_row_id": "P.MM.01.MSG.027.SOURCE_ROW.3",
+      "message_code": "P.MM.01.MSG.027",
+      "source_refs": [
+        {
+          "source_id": "SRC-PMM01-140",
+          "document": "https://docs.eaeunion.org/documents/446/10427/",
+          "location": "Official Word attachment, table_index=165; 52. Требования к заполнению реквизитов электронных документов (сведений) «Сведения регистрационного дела или регистрационного досье на лекарственный препарат» (R.HC.MM.01.003), передаваемых в сообщении «Запрос сведений о размещенном в едином реестре документе» (P.MM.01.MSG.027), приведены в таблице 40. / Таблица 40 / Требования к заполнению реквизитов электронных документов (сведений) «Сведения регистрационного дела или регистрационного досье на лекарственный препарат» (R.HC.MM.01.003), передаваемых в сообщении «Запрос сведений о размещенном в едином реестре документе» (P.MM.01.MSG.027)",
+          "status": "CONFIRMED",
+          "table": "40",
+          "page": null,
+          "section": "page uses absolute PDF page number; Word table_index is authoritative locator within attachment",
+          "item": "3",
+          "version_context": "P.MM.01 1.3.0; amendments 140/2025 and 77/2026"
+        }
+      ],
+      "diagnostic": "P.MM.01.MSG.027: FORBIDDEN RegistrationDossierDocDetails/DocCopyBinaryText",
+      "error_code": "NORMATIVE_FIELD_CONSTRAINT"
+    },
+    {
+      "kind": "field_constraint",
+      "operation": "FORBIDDEN",
+      "target": "RegistrationDossierDocDetails/AnyDetails",
+      "ancestors": [
+        "RegistrationDossierDocDetails"
+      ],
+      "container": true,
+      "rule_id": "P.MM.01.MSG.027.SOURCE_ROW.3.Adb8179971192",
+      "source_row_id": "P.MM.01.MSG.027.SOURCE_ROW.3",
+      "message_code": "P.MM.01.MSG.027",
+      "source_refs": [
+        {
+          "source_id": "SRC-PMM01-140",
+          "document": "https://docs.eaeunion.org/documents/446/10427/",
+          "location": "Official Word attachment, table_index=165; 52. Требования к заполнению реквизитов электронных документов (сведений) «Сведения регистрационного дела или регистрационного досье на лекарственный препарат» (R.HC.MM.01.003), передаваемых в сообщении «Запрос сведений о размещенном в едином реестре документе» (P.MM.01.MSG.027), приведены в таблице 40. / Таблица 40 / Требования к заполнению реквизитов электронных документов (сведений) «Сведения регистрационного дела или регистрационного досье на лекарственный препарат» (R.HC.MM.01.003), передаваемых в сообщении «Запрос сведений о размещенном в едином реестре документе» (P.MM.01.MSG.027)",
+          "status": "CONFIRMED",
+          "table": "40",
+          "page": null,
+          "section": "page uses absolute PDF page number; Word table_index is authoritative locator within attachment",
+          "item": "3",
+          "version_context": "P.MM.01 1.3.0; amendments 140/2025 and 77/2026"
+        }
+      ],
+      "diagnostic": "P.MM.01.MSG.027: FORBIDDEN RegistrationDossierDocDetails/AnyDetails",
+      "error_code": "NORMATIVE_FIELD_CONSTRAINT"
+    },
+    {
+      "kind": "field_constraint",
+      "operation": "FORBIDDEN",
+      "target": "RegistrationDossierDocDetails/SubmissionSequence",
+      "ancestors": [
+        "RegistrationDossierDocDetails"
+      ],
+      "container": false,
+      "rule_id": "P.MM.01.MSG.027.SOURCE_ROW.3.Af628903d26bd",
+      "source_row_id": "P.MM.01.MSG.027.SOURCE_ROW.3",
+      "message_code": "P.MM.01.MSG.027",
+      "source_refs": [
+        {
+          "source_id": "SRC-PMM01-140",
+          "document": "https://docs.eaeunion.org/documents/446/10427/",
+          "location": "Official Word attachment, table_index=165; 52. Требования к заполнению реквизитов электронных документов (сведений) «Сведения регистрационного дела или регистрационного досье на лекарственный препарат» (R.HC.MM.01.003), передаваемых в сообщении «Запрос сведений о размещенном в едином реестре документе» (P.MM.01.MSG.027), приведены в таблице 40. / Таблица 40 / Требования к заполнению реквизитов электронных документов (сведений) «Сведения регистрационного дела или регистрационного досье на лекарственный препарат» (R.HC.MM.01.003), передаваемых в сообщении «Запрос сведений о размещенном в едином реестре документе» (P.MM.01.MSG.027)",
+          "status": "CONFIRMED",
+          "table": "40",
+          "page": null,
+          "section": "page uses absolute PDF page number; Word table_index is authoritative locator within attachment",
+          "item": "3",
+          "version_context": "P.MM.01 1.3.0; amendments 140/2025 and 77/2026"
+        }
+      ],
+      "diagnostic": "P.MM.01.MSG.027: FORBIDDEN RegistrationDossierDocDetails/SubmissionSequence",
+      "error_code": "NORMATIVE_FIELD_CONSTRAINT"
+    },
+    {
+      "kind": "field_constraint",
+      "operation": "FORBIDDEN",
+      "target": "RegistrationDossierDocDetails/OperationAtribute",
+      "ancestors": [
+        "RegistrationDossierDocDetails"
+      ],
+      "container": false,
+      "rule_id": "P.MM.01.MSG.027.SOURCE_ROW.3.Ac86b3049cf04",
+      "source_row_id": "P.MM.01.MSG.027.SOURCE_ROW.3",
+      "message_code": "P.MM.01.MSG.027",
+      "source_refs": [
+        {
+          "source_id": "SRC-PMM01-140",
+          "document": "https://docs.eaeunion.org/documents/446/10427/",
+          "location": "Official Word attachment, table_index=165; 52. Требования к заполнению реквизитов электронных документов (сведений) «Сведения регистрационного дела или регистрационного досье на лекарственный препарат» (R.HC.MM.01.003), передаваемых в сообщении «Запрос сведений о размещенном в едином реестре документе» (P.MM.01.MSG.027), приведены в таблице 40. / Таблица 40 / Требования к заполнению реквизитов электронных документов (сведений) «Сведения регистрационного дела или регистрационного досье на лекарственный препарат» (R.HC.MM.01.003), передаваемых в сообщении «Запрос сведений о размещенном в едином реестре документе» (P.MM.01.MSG.027)",
+          "status": "CONFIRMED",
+          "table": "40",
+          "page": null,
+          "section": "page uses absolute PDF page number; Word table_index is authoritative locator within attachment",
+          "item": "3",
+          "version_context": "P.MM.01 1.3.0; amendments 140/2025 and 77/2026"
+        }
+      ],
+      "diagnostic": "P.MM.01.MSG.027: FORBIDDEN RegistrationDossierDocDetails/OperationAtribute",
+      "error_code": "NORMATIVE_FIELD_CONSTRAINT"
+    },
+    {
+      "kind": "field_constraint",
+      "operation": "FORBIDDEN",
+      "target": "RegistrationDossierDocDetails/ActiveSubstanceName",
+      "ancestors": [
+        "RegistrationDossierDocDetails"
+      ],
+      "container": false,
+      "rule_id": "P.MM.01.MSG.027.SOURCE_ROW.3.A8a2bc4e72715",
+      "source_row_id": "P.MM.01.MSG.027.SOURCE_ROW.3",
+      "message_code": "P.MM.01.MSG.027",
+      "source_refs": [
+        {
+          "source_id": "SRC-PMM01-140",
+          "document": "https://docs.eaeunion.org/documents/446/10427/",
+          "location": "Official Word attachment, table_index=165; 52. Требования к заполнению реквизитов электронных документов (сведений) «Сведения регистрационного дела или регистрационного досье на лекарственный препарат» (R.HC.MM.01.003), передаваемых в сообщении «Запрос сведений о размещенном в едином реестре документе» (P.MM.01.MSG.027), приведены в таблице 40. / Таблица 40 / Требования к заполнению реквизитов электронных документов (сведений) «Сведения регистрационного дела или регистрационного досье на лекарственный препарат» (R.HC.MM.01.003), передаваемых в сообщении «Запрос сведений о размещенном в едином реестре документе» (P.MM.01.MSG.027)",
+          "status": "CONFIRMED",
+          "table": "40",
+          "page": null,
+          "section": "page uses absolute PDF page number; Word table_index is authoritative locator within attachment",
+          "item": "3",
+          "version_context": "P.MM.01 1.3.0; amendments 140/2025 and 77/2026"
+        }
+      ],
+      "diagnostic": "P.MM.01.MSG.027: FORBIDDEN RegistrationDossierDocDetails/ActiveSubstanceName",
+      "error_code": "NORMATIVE_FIELD_CONSTRAINT"
+    },
+    {
+      "kind": "field_constraint",
+      "operation": "FORBIDDEN",
+      "target": "RegistrationDossierDocDetails/AuxiliarySubstanceName",
+      "ancestors": [
+        "RegistrationDossierDocDetails"
+      ],
+      "container": false,
+      "rule_id": "P.MM.01.MSG.027.SOURCE_ROW.3.A59c9a32668ad",
+      "source_row_id": "P.MM.01.MSG.027.SOURCE_ROW.3",
+      "message_code": "P.MM.01.MSG.027",
+      "source_refs": [
+        {
+          "source_id": "SRC-PMM01-140",
+          "document": "https://docs.eaeunion.org/documents/446/10427/",
+          "location": "Official Word attachment, table_index=165; 52. Требования к заполнению реквизитов электронных документов (сведений) «Сведения регистрационного дела или регистрационного досье на лекарственный препарат» (R.HC.MM.01.003), передаваемых в сообщении «Запрос сведений о размещенном в едином реестре документе» (P.MM.01.MSG.027), приведены в таблице 40. / Таблица 40 / Требования к заполнению реквизитов электронных документов (сведений) «Сведения регистрационного дела или регистрационного досье на лекарственный препарат» (R.HC.MM.01.003), передаваемых в сообщении «Запрос сведений о размещенном в едином реестре документе» (P.MM.01.MSG.027)",
+          "status": "CONFIRMED",
+          "table": "40",
+          "page": null,
+          "section": "page uses absolute PDF page number; Word table_index is authoritative locator within attachment",
+          "item": "3",
+          "version_context": "P.MM.01 1.3.0; amendments 140/2025 and 77/2026"
+        }
+      ],
+      "diagnostic": "P.MM.01.MSG.027: FORBIDDEN RegistrationDossierDocDetails/AuxiliarySubstanceName",
+      "error_code": "NORMATIVE_FIELD_CONSTRAINT"
+    },
+    {
+      "kind": "field_constraint",
+      "operation": "FORBIDDEN",
+      "target": "RegistrationDossierDocDetails/DrugProductName",
+      "ancestors": [
+        "RegistrationDossierDocDetails"
+      ],
+      "container": false,
+      "rule_id": "P.MM.01.MSG.027.SOURCE_ROW.3.Acde990025831",
+      "source_row_id": "P.MM.01.MSG.027.SOURCE_ROW.3",
+      "message_code": "P.MM.01.MSG.027",
+      "source_refs": [
+        {
+          "source_id": "SRC-PMM01-140",
+          "document": "https://docs.eaeunion.org/documents/446/10427/",
+          "location": "Official Word attachment, table_index=165; 52. Требования к заполнению реквизитов электронных документов (сведений) «Сведения регистрационного дела или регистрационного досье на лекарственный препарат» (R.HC.MM.01.003), передаваемых в сообщении «Запрос сведений о размещенном в едином реестре документе» (P.MM.01.MSG.027), приведены в таблице 40. / Таблица 40 / Требования к заполнению реквизитов электронных документов (сведений) «Сведения регистрационного дела или регистрационного досье на лекарственный препарат» (R.HC.MM.01.003), передаваемых в сообщении «Запрос сведений о размещенном в едином реестре документе» (P.MM.01.MSG.027)",
+          "status": "CONFIRMED",
+          "table": "40",
+          "page": null,
+          "section": "page uses absolute PDF page number; Word table_index is authoritative locator within attachment",
+          "item": "3",
+          "version_context": "P.MM.01 1.3.0; amendments 140/2025 and 77/2026"
+        }
+      ],
+      "diagnostic": "P.MM.01.MSG.027: FORBIDDEN RegistrationDossierDocDetails/DrugProductName",
+      "error_code": "NORMATIVE_FIELD_CONSTRAINT"
+    },
+    {
+      "kind": "field_constraint",
+      "operation": "FORBIDDEN",
+      "target": "RegistrationDossierDocDetails/IndicationText",
+      "ancestors": [
+        "RegistrationDossierDocDetails"
+      ],
+      "container": false,
+      "rule_id": "P.MM.01.MSG.027.SOURCE_ROW.3.Accea4613c94a",
+      "source_row_id": "P.MM.01.MSG.027.SOURCE_ROW.3",
+      "message_code": "P.MM.01.MSG.027",
+      "source_refs": [
+        {
+          "source_id": "SRC-PMM01-140",
+          "document": "https://docs.eaeunion.org/documents/446/10427/",
+          "location": "Official Word attachment, table_index=165; 52. Требования к заполнению реквизитов электронных документов (сведений) «Сведения регистрационного дела или регистрационного досье на лекарственный препарат» (R.HC.MM.01.003), передаваемых в сообщении «Запрос сведений о размещенном в едином реестре документе» (P.MM.01.MSG.027), приведены в таблице 40. / Таблица 40 / Требования к заполнению реквизитов электронных документов (сведений) «Сведения регистрационного дела или регистрационного досье на лекарственный препарат» (R.HC.MM.01.003), передаваемых в сообщении «Запрос сведений о размещенном в едином реестре документе» (P.MM.01.MSG.027)",
+          "status": "CONFIRMED",
+          "table": "40",
+          "page": null,
+          "section": "page uses absolute PDF page number; Word table_index is authoritative locator within attachment",
+          "item": "3",
+          "version_context": "P.MM.01 1.3.0; amendments 140/2025 and 77/2026"
+        }
+      ],
+      "diagnostic": "P.MM.01.MSG.027: FORBIDDEN RegistrationDossierDocDetails/IndicationText",
+      "error_code": "NORMATIVE_FIELD_CONSTRAINT"
+    },
+    {
+      "kind": "field_constraint",
+      "operation": "FORBIDDEN",
+      "target": "RegistrationDossierDocDetails/ManufacturerName",
+      "ancestors": [
+        "RegistrationDossierDocDetails"
+      ],
+      "container": false,
+      "rule_id": "P.MM.01.MSG.027.SOURCE_ROW.3.Ac673ac112b4d",
+      "source_row_id": "P.MM.01.MSG.027.SOURCE_ROW.3",
+      "message_code": "P.MM.01.MSG.027",
+      "source_refs": [
+        {
+          "source_id": "SRC-PMM01-140",
+          "document": "https://docs.eaeunion.org/documents/446/10427/",
+          "location": "Official Word attachment, table_index=165; 52. Требования к заполнению реквизитов электронных документов (сведений) «Сведения регистрационного дела или регистрационного досье на лекарственный препарат» (R.HC.MM.01.003), передаваемых в сообщении «Запрос сведений о размещенном в едином реестре документе» (P.MM.01.MSG.027), приведены в таблице 40. / Таблица 40 / Требования к заполнению реквизитов электронных документов (сведений) «Сведения регистрационного дела или регистрационного досье на лекарственный препарат» (R.HC.MM.01.003), передаваемых в сообщении «Запрос сведений о размещенном в едином реестре документе» (P.MM.01.MSG.027)",
+          "status": "CONFIRMED",
+          "table": "40",
+          "page": null,
+          "section": "page uses absolute PDF page number; Word table_index is authoritative locator within attachment",
+          "item": "3",
+          "version_context": "P.MM.01 1.3.0; amendments 140/2025 and 77/2026"
+        }
+      ],
+      "diagnostic": "P.MM.01.MSG.027: FORBIDDEN RegistrationDossierDocDetails/ManufacturerName",
+      "error_code": "NORMATIVE_FIELD_CONSTRAINT"
     },
     {
       "kind": "field_constraint",

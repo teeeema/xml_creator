@@ -5,15 +5,27 @@ from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from enum import Enum
 from typing import Any, Mapping
+from eaeu_xml.process_packages.doc_uuid import (
+    compute_doc_uuid_from_base64,
+    compute_doc_uuid_from_xml,
+    is_matching_doc_uuid,
+)
 from eaeu_xml.process_packages.value_context import MISSING, at_context, contexts as value_contexts, present, leaf_values, field_filled, node_values
 
 
 class RuleStatus(str, Enum):
     PASS = "PASS"
     FAIL = "FAIL"
+    NOT_APPLICABLE = "NOT_APPLICABLE"
+    NOT_EVALUATED = "NOT_EVALUATED"
+    ERROR = "ERROR"
     NOT_EVALUATED_EXTERNAL_CONTEXT = "NOT_EVALUATED_EXTERNAL_CONTEXT"
     NOT_EVALUATED_EXTERNAL_REFERENCE = "NOT_EVALUATED_EXTERNAL_REFERENCE"
     UNSUPPORTED_RULE = "UNSUPPORTED_RULE"
+    # Precise semantic aliases retained alongside the established wire values.
+    BLOCKED_MISSING_CONTEXT = "NOT_EVALUATED_EXTERNAL_CONTEXT"
+    BLOCKED_MISSING_RESOURCE = "NOT_EVALUATED_EXTERNAL_REFERENCE"
+    UNSUPPORTED = "UNSUPPORTED_RULE"
 
 
 @dataclass(frozen=True)
@@ -47,17 +59,38 @@ class StructuredRuleEvaluator:
         evaluation_status = rule.get("evaluation_status")
         if evaluation_status in external_statuses:
             status = external_statuses[evaluation_status]
-            return self.out(rule, status, "External dependency required.")
+            reason = rule.get("diagnostic", "External dependency required.")
+            return self.out(rule, status, reason)
+        if evaluation_status == "UNRESOLVED_NORMATIVE_REQUIREMENT":
+            return self.out(rule, RuleStatus.UNSUPPORTED_RULE,
+                            rule.get("diagnostic", "Unresolved normative requirement has no executable predicate."))
 
         kind = rule.get("kind")
         if kind == "field_constraint":
             target = rule["target"]
-            for context in value_contexts(values, rule.get("ancestors", ())):
+            contexts = value_contexts(values, rule.get("ancestors", ()))
+            if rule.get("condition") and not contexts:
+                return self.out(
+                    rule,
+                    RuleStatus.NOT_EVALUATED_EXTERNAL_CONTEXT,
+                    "Conditional field constraint parent context is missing.",
+                )
+            condition_applicable = False
+            for context in contexts:
                 condition = rule.get("condition")
                 if condition:
-                    condition_value = at_context(values, condition["target"], context)
-                    normalized = "1" if condition_value is True else "0" if condition_value is False else str(condition_value)
-                    if normalized not in condition["allowed_values"]: continue
+                    matched = self._field_condition_matches(condition, values, context)
+                    if matched is None:
+                        return self.out(
+                            rule,
+                            RuleStatus.NOT_EVALUATED_EXTERNAL_CONTEXT,
+                            "Conditional field constraint source is missing in this context.",
+                        )
+                    if not matched:
+                        continue
+                    condition_applicable = True
+                else:
+                    condition_applicable = True
                 raw = at_context(values, target, context)
                 operation = rule["operation"]
                 if operation == "AT_LEAST_ONE":
@@ -94,6 +127,8 @@ class StructuredRuleEvaluator:
                     return self.out(rule, RuleStatus.UNSUPPORTED_RULE, "Unsupported field constraint.")
                 if not passed:
                     return self.out(rule, RuleStatus.FAIL, rule.get("diagnostic", f"{operation}: {target}"))
+            if rule.get("condition") and not condition_applicable:
+                return self.out(rule, RuleStatus.NOT_APPLICABLE, "Conditional field constraint does not apply.")
             return self.out(rule, RuleStatus.PASS, rule.get("diagnostic", "Field constraint evaluated in parent contexts."))
         if kind in {"cardinality", "presence", "fixed_value"}:
             value = values.get(rule.get("target"))
@@ -116,7 +151,7 @@ class StructuredRuleEvaluator:
         if kind == "selection_cardinality":
             try:
                 if "when" in rule and not self.evaluate_condition(rule["when"], None, values):
-                    return self.out(rule, RuleStatus.PASS, "Selection cardinality condition does not apply.")
+                    return self.out(rule, RuleStatus.NOT_APPLICABLE, "Selection cardinality condition does not apply.")
                 selected_items = self.select(rule["selector"], values)
                 count = len(selected_items)
                 minimum = rule.get("min_occurs", 0)
@@ -143,6 +178,12 @@ class StructuredRuleEvaluator:
                         break
             except (KeyError, TypeError, ValueError):
                 passed = False
+                applicable = True
+            else:
+                applicable = any(self.evaluate_condition(rule["condition"], item, values)
+                                 for item in scope_items)
+            if not applicable:
+                return self.out(rule, RuleStatus.NOT_APPLICABLE, "Conditional presence condition does not apply.")
             status = RuleStatus.PASS if passed else RuleStatus.FAIL
             message = "Conditional presence evaluated." if passed else "Conditional presence failed."
             return self.out(rule, status, message)
@@ -160,6 +201,12 @@ class StructuredRuleEvaluator:
                         break
             except (KeyError, TypeError, ValueError):
                 passed = False
+                applicable = True
+            else:
+                applicable = any(self.evaluate_condition(rule["condition"], item, values)
+                                 for item in scope_items)
+            if not applicable:
+                return self.out(rule, RuleStatus.NOT_APPLICABLE, "Conditional fixed-value condition does not apply.")
             status = RuleStatus.PASS if passed else RuleStatus.FAIL
             message = "Conditional fixed value evaluated." if passed else "Conditional fixed value failed."
             return self.out(rule, status, message)
@@ -309,7 +356,128 @@ class StructuredRuleEvaluator:
             message = "Group distinctness evaluated." if passed else "Group distinctness failed."
             return self.out(rule, status, message)
 
+        if kind == "doc_uuid_v5":
+            return self._evaluate_doc_uuid_v5(rule, values)
+
+        if kind == "value_in_collection":
+            return self._evaluate_value_in_collection(rule, values)
+
         return self.out(rule, RuleStatus.UNSUPPORTED_RULE, "Unsupported structured rule.")
+
+    def _evaluate_value_in_collection(self, rule, values):
+        target_val = self._target_value(rule["target"], None, values)
+        if target_val is None or (isinstance(target_val, str) and not target_val.strip()):
+            return self.out(
+                rule,
+                RuleStatus.NOT_EVALUATED_EXTERNAL_CONTEXT,
+                f"Target {rule['target']} is missing for collection membership check.",
+            )
+        items = self._select_contexts({"collection": rule["collection"]}, values, apply_where=False)
+        field_name = rule["collection_field"]
+        candidates = {
+            str(self._context_field_value(field_name, item)).strip()
+            for item in items
+            if self._context_field_value(field_name, item) is not None
+        }
+        if str(target_val).strip() in candidates:
+            return self.out(rule, RuleStatus.PASS, rule.get("diagnostic", "Value matches collection member."))
+        return self.out(rule, RuleStatus.FAIL, rule.get("diagnostic", "Value does not match any collection member."))
+
+    def _evaluate_doc_uuid_v5(self, rule, values):
+        contexts = value_contexts(values, rule.get("ancestors", ()))
+        if not contexts:
+            return self.out(
+                rule,
+                RuleStatus.NOT_EVALUATED_EXTERNAL_CONTEXT,
+                "DocUUId parent context is missing.",
+            )
+        target = rule["target"]
+        binary_source = rule.get("binary_source")
+        xml_sources = rule.get("xml_sources") or ()
+        for context in contexts:
+            actual_items = node_values(values, target, context)
+            actual_leaf = [v for v in leaf_values(actual_items) if v is not None and (not isinstance(v, str) or v.strip())]
+            if not actual_leaf:
+                return self.out(rule, RuleStatus.FAIL, rule.get("diagnostic", f"REQUIRED {target}"))
+            actual_value = str(actual_leaf[0]).strip()
+            expected = None
+            if binary_source:
+                bin_items = [
+                    v for v in leaf_values(node_values(values, binary_source, context))
+                    if v is not None and (not isinstance(v, str) or v.strip())
+                ]
+                if bin_items:
+                    try:
+                        expected = compute_doc_uuid_from_base64(bin_items[0])
+                    except (TypeError, ValueError):
+                        return self.out(rule, RuleStatus.FAIL, f"Invalid binary payload in {binary_source} for DocUUId.")
+            if expected is None and xml_sources:
+                for xml_source in xml_sources:
+                    xml_items = [
+                        v for v in leaf_values(node_values(values, xml_source, context))
+                        if v is not None and (not isinstance(v, str) or v.strip())
+                    ]
+                    if xml_items:
+                        try:
+                            expected = compute_doc_uuid_from_xml(xml_items[0])
+                        except (TypeError, ValueError):
+                            return self.out(rule, RuleStatus.FAIL, f"Invalid XML payload in {xml_source} for DocUUId.")
+                        break
+            if expected is None:
+                return self.out(
+                    rule,
+                    RuleStatus.NOT_EVALUATED_EXTERNAL_CONTEXT,
+                    "Missing source document payload for DocUUId calculation.",
+                )
+            if not is_matching_doc_uuid(actual_value, expected):
+                return self.out(
+                    rule,
+                    RuleStatus.FAIL,
+                    f"DocUUId {actual_value} does not match expected UUIDv5 {expected}.",
+                )
+        return self.out(rule, RuleStatus.PASS, rule.get("diagnostic", "DocUUId matches normative UUIDv5."))
+
+    def _field_condition_matches(self, condition, values, context):
+        if "all_of" in condition:
+            any_unknown = False
+            for sub in condition["all_of"]:
+                res = self._field_condition_matches(sub, values, context)
+                if res is False:
+                    return False
+                if res is None:
+                    any_unknown = True
+            return None if any_unknown else True
+        if "any_of" in condition:
+            any_unknown = False
+            for sub in condition["any_of"]:
+                res = self._field_condition_matches(sub, values, context)
+                if res is True:
+                    return True
+                if res is None:
+                    any_unknown = True
+            return None if any_unknown else False
+        if "min_occurs" in condition:
+            parent_context = tuple(c for c in context if c[0] != condition["target"])
+            return len(node_values(values, condition["target"], parent_context)) >= condition["min_occurs"]
+        val = at_context(values, condition["target"], context)
+        if isinstance(val, list):
+            items = [item for item in leaf_values(val) if item is not None]
+        elif val is MISSING or val is None:
+            items = []
+        else:
+            items = [val]
+        normalized_items = [
+            "1" if item is True else "0" if item is False else str(item)
+            for item in items
+        ]
+        # Empty/whitespace strings are unfilled unless explicitly allowed.
+        effective_items = [
+            norm for norm in normalized_items
+            if norm.strip() or norm in condition["allowed_values"]
+        ]
+        if not effective_items:
+            return None
+        return any(norm in condition["allowed_values"] for norm in effective_items)
 
     def select(self, selector, values, all=False):
         return [dict(item.fields) for item in self._select_contexts(selector, values, apply_where=not all)]

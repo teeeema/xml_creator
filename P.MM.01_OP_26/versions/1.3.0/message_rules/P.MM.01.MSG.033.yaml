@@ -727,7 +727,8 @@
           "version_context": "P.MM.01 1.3.0; amendments 140/2025 and 77/2026"
         }
       ],
-      "diagnostic": "AMBIGUOUS_OR_MISSING_QNAME_CONTEXT"
+      "diagnostic": "AMBIGUOUS_OR_MISSING_QNAME_CONTEXT",
+      "evaluation_status": "EXTERNAL_CONTEXT_REQUIRED"
     },
     {
       "rule_id": "P.MM.01.MSG.033.SOURCE_ROW.2.DEFERRED",
@@ -746,7 +747,8 @@
           "version_context": "P.MM.01 1.3.0; amendments 140/2025 and 77/2026"
         }
       ],
-      "diagnostic": "AMBIGUOUS_OR_MISSING_QNAME_CONTEXT"
+      "diagnostic": "AMBIGUOUS_OR_MISSING_QNAME_CONTEXT",
+      "evaluation_status": "EXTERNAL_CONTEXT_REQUIRED"
     },
     {
       "rule_id": "P.MM.01.MSG.033.SOURCE_ROW.3.DEFERRED",
@@ -765,7 +767,8 @@
           "version_context": "P.MM.01 1.3.0; amendments 140/2025 and 77/2026"
         }
       ],
-      "diagnostic": "AMBIGUOUS_OR_MISSING_QNAME_CONTEXT"
+      "diagnostic": "AMBIGUOUS_OR_MISSING_QNAME_CONTEXT",
+      "evaluation_status": "EXTERNAL_CONTEXT_REQUIRED"
     },
     {
       "rule_id": "P.MM.01.MSG.033.SOURCE_ROW.4.DEFERRED",
@@ -784,7 +787,8 @@
           "version_context": "P.MM.01 1.3.0; amendments 140/2025 and 77/2026"
         }
       ],
-      "diagnostic": "AMBIGUOUS_OR_MISSING_QNAME_CONTEXT"
+      "diagnostic": "AMBIGUOUS_OR_MISSING_QNAME_CONTEXT",
+      "evaluation_status": "EXTERNAL_CONTEXT_REQUIRED"
     },
     {
       "kind": "field_constraint",
@@ -834,9 +838,22 @@
       "evaluation_status": "EXTERNAL_CONTEXT_REQUIRED"
     },
     {
-      "rule_id": "P.MM.01.MSG.033.SOURCE_ROW.7.DEFERRED",
+      "kind": "field_constraint",
+      "operation": "FORBIDDEN",
+      "target": "DrugApprovalApplicationDetails/RegistrationNumberId",
+      "ancestors": [
+        "DrugApprovalApplicationDetails"
+      ],
+      "container": false,
+      "condition": {
+        "target": "DrugApprovalApplicationDetails/RegistrationDossierDocDetails/DrugRegistrationDocCode",
+        "allowed_values": [
+          "01002"
+        ]
+      },
+      "rule_id": "P.MM.01.MSG.033.SOURCE_ROW.7.FORBID_REG_NUM_01002",
       "source_row_id": "P.MM.01.MSG.033.SOURCE_ROW.7",
-      "kind": "unresolved_normative_requirement",
+      "message_code": "P.MM.01.MSG.033",
       "source_refs": [
         {
           "source_id": "SRC-PMM01-77",
@@ -850,7 +867,42 @@
           "version_context": "P.MM.01 1.3.0; amendments 140/2025 and 77/2026"
         }
       ],
-      "diagnostic": "AMBIGUOUS_OR_MISSING_QNAME_CONTEXT"
+      "diagnostic": "P.MM.01.MSG.033: FORBIDDEN DrugApprovalApplicationDetails/RegistrationNumberId when 01002",
+      "error_code": "NORMATIVE_FIELD_CONSTRAINT"
+    },
+    {
+      "kind": "field_constraint",
+      "operation": "REQUIRED",
+      "target": "DrugApprovalApplicationDetails/RegistrationNumberId",
+      "ancestors": [
+        "DrugApprovalApplicationDetails"
+      ],
+      "container": false,
+      "condition": {
+        "target": "DrugApprovalApplicationDetails/RegistrationDossierDocDetails/DrugRegistrationDocCode",
+        "allowed_values": [
+          "01003",
+          "01004"
+        ]
+      },
+      "rule_id": "P.MM.01.MSG.033.SOURCE_ROW.8.REQ_REG_NUM_01003_01004",
+      "source_row_id": "P.MM.01.MSG.033.SOURCE_ROW.8",
+      "message_code": "P.MM.01.MSG.033",
+      "source_refs": [
+        {
+          "source_id": "SRC-PMM01-77",
+          "document": "https://docs.eaeunion.org/documents/463/10765/",
+          "location": "Official Word attachment, table_index=4; г) таблицу 46 изложить в следующей редакции: / «Таблица 46 / Требования к заполнению реквизитов электронных документов (сведений) «Сведения о рассмотрении заявления и (или) регистрационного досье» (R.HC.MM.01.006), передаваемых в сообщении «Сведения о рассмотрении заявления» (P.MM.01.MSG.033)",
+          "status": "CONFIRMED",
+          "table": "46",
+          "page": 5,
+          "section": "page uses absolute PDF page number; Word table_index is authoritative locator within attachment",
+          "item": "8",
+          "version_context": "P.MM.01 1.3.0; amendments 140/2025 and 77/2026"
+        }
+      ],
+      "diagnostic": "P.MM.01.MSG.033: REQUIRED DrugApprovalApplicationDetails/RegistrationNumberId when 01003/01004",
+      "error_code": "NORMATIVE_FIELD_CONSTRAINT"
     },
     {
       "rule_id": "P.MM.01.MSG.033.SOURCE_ROW.8.DEFERRED",
@@ -869,7 +921,8 @@
           "version_context": "P.MM.01 1.3.0; amendments 140/2025 and 77/2026"
         }
       ],
-      "diagnostic": "AMBIGUOUS_OR_MISSING_QNAME_CONTEXT"
+      "diagnostic": "EXTERNAL_REGISTRY_RECORD_AND_SENDER_COUNTRY_REQUIRED",
+      "evaluation_status": "EXTERNAL_CONTEXT_REQUIRED"
     },
     {
       "kind": "field_constraint",
@@ -1470,9 +1523,23 @@
       }
     },
     {
-      "rule_id": "P.MM.01.MSG.033.SOURCE_ROW.22.DEFERRED",
+      "kind": "selection_cardinality",
+      "selector": {
+        "collection": "DrugApprovalApplicationDetails/RegistrationDossierDocDetails",
+        "where": {
+          "field": "DrugRegistrationDocCode",
+          "operator": "IN",
+          "value": [
+            "01002",
+            "01003",
+            "01004"
+          ]
+        }
+      },
+      "min_occurs": 1,
+      "rule_id": "P.MM.01.MSG.033.SOURCE_ROW.22.SEL_APP_DOC_CODE",
       "source_row_id": "P.MM.01.MSG.033.SOURCE_ROW.22",
-      "kind": "unresolved_normative_requirement",
+      "message_code": "P.MM.01.MSG.033",
       "source_refs": [
         {
           "source_id": "SRC-PMM01-77",
@@ -1486,12 +1553,27 @@
           "version_context": "P.MM.01 1.3.0; amendments 140/2025 and 77/2026"
         }
       ],
-      "diagnostic": "AMBIGUOUS_OR_MISSING_QNAME_CONTEXT"
+      "diagnostic": "P.MM.01.MSG.033: At least one RegistrationDossierDocDetails with DrugRegistrationDocCode in 01002/01003/01004",
+      "error_code": "NORMATIVE_FIELD_CONSTRAINT"
     },
     {
-      "rule_id": "P.MM.01.MSG.033.SOURCE_ROW.23.DEFERRED",
+      "kind": "field_constraint",
+      "operation": "REQUIRED",
+      "target": "DrugApprovalApplicationDetails/RegistrationDossierDocDetails/DrugRegistrationDocName",
+      "ancestors": [
+        "DrugApprovalApplicationDetails",
+        "DrugApprovalApplicationDetails/RegistrationDossierDocDetails"
+      ],
+      "container": false,
+      "condition": {
+        "target": "DrugApprovalApplicationDetails/RegistrationDossierDocDetails/DrugRegistrationDocCode",
+        "allowed_values": [
+          "99999"
+        ]
+      },
+      "rule_id": "P.MM.01.MSG.033.SOURCE_ROW.23.A16c35093398e",
       "source_row_id": "P.MM.01.MSG.033.SOURCE_ROW.23",
-      "kind": "unresolved_normative_requirement",
+      "message_code": "P.MM.01.MSG.033",
       "source_refs": [
         {
           "source_id": "SRC-PMM01-77",
@@ -1505,7 +1587,8 @@
           "version_context": "P.MM.01 1.3.0; amendments 140/2025 and 77/2026"
         }
       ],
-      "diagnostic": "AMBIGUOUS_OR_MISSING_QNAME_CONTEXT"
+      "diagnostic": "P.MM.01.MSG.033: REQUIRED DrugApprovalApplicationDetails/RegistrationDossierDocDetails/DrugRegistrationDocName",
+      "error_code": "NORMATIVE_FIELD_CONSTRAINT"
     },
     {
       "kind": "field_constraint",
@@ -1613,9 +1696,26 @@
       }
     },
     {
-      "rule_id": "P.MM.01.MSG.033.SOURCE_ROW.25.DEFERRED",
+      "kind": "field_constraint",
+      "operation": "REQUIRED",
+      "target": "DrugApprovalApplicationDetails/RegistrationDossierDocDetails/DrugRegistrationFileName",
+      "ancestors": [
+        "DrugApprovalApplicationDetails",
+        "DrugApprovalApplicationDetails/RegistrationDossierDocDetails"
+      ],
+      "container": false,
+      "condition": {
+        "target": "DrugApprovalApplicationDetails/RegistrationDossierDocDetails/DrugRegistrationFileCode",
+        "allowed_values": [
+          "0199",
+          "0299",
+          "0399",
+          "0499"
+        ]
+      },
+      "rule_id": "P.MM.01.MSG.033.SOURCE_ROW.25.A795fe5d14f97",
       "source_row_id": "P.MM.01.MSG.033.SOURCE_ROW.25",
-      "kind": "unresolved_normative_requirement",
+      "message_code": "P.MM.01.MSG.033",
       "source_refs": [
         {
           "source_id": "SRC-PMM01-77",
@@ -1629,7 +1729,8 @@
           "version_context": "P.MM.01 1.3.0; amendments 140/2025 and 77/2026"
         }
       ],
-      "diagnostic": "AMBIGUOUS_OR_MISSING_QNAME_CONTEXT"
+      "diagnostic": "P.MM.01.MSG.033: REQUIRED DrugApprovalApplicationDetails/RegistrationDossierDocDetails/DrugRegistrationFileName",
+      "error_code": "NORMATIVE_FIELD_CONSTRAINT"
     },
     {
       "kind": "field_constraint",
@@ -1688,9 +1789,16 @@
       "error_code": "NORMATIVE_FIELD_CONSTRAINT"
     },
     {
-      "rule_id": "P.MM.01.MSG.033.SOURCE_ROW.28.DEFERRED",
+      "kind": "field_constraint",
+      "operation": "FORBIDDEN",
+      "target": "DrugApprovalApplicationDetails/EventDate",
+      "ancestors": [
+        "DrugApprovalApplicationDetails"
+      ],
+      "container": false,
+      "rule_id": "P.MM.01.MSG.033.SOURCE_ROW.28.FORBID_EVENT_DATE",
       "source_row_id": "P.MM.01.MSG.033.SOURCE_ROW.28",
-      "kind": "unresolved_normative_requirement",
+      "message_code": "P.MM.01.MSG.033",
       "source_refs": [
         {
           "source_id": "SRC-PMM01-77",
@@ -1704,7 +1812,8 @@
           "version_context": "P.MM.01 1.3.0; amendments 140/2025 and 77/2026"
         }
       ],
-      "diagnostic": "AMBIGUOUS_OR_MISSING_QNAME_CONTEXT"
+      "diagnostic": "P.MM.01.MSG.033: FORBIDDEN DrugApprovalApplicationDetails/EventDate",
+      "error_code": "NORMATIVE_FIELD_CONSTRAINT"
     },
     {
       "kind": "field_constraint",

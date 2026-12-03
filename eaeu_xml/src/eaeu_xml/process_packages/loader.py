@@ -1,6 +1,6 @@
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, Mapping
 
 from eaeu_xml.core.errors import ProcessPackageFormatError, ProcessPackagePathError, ProcessPackageValidationError
 from eaeu_xml.process_packages.readiness import is_versioned_package, require_verified_version
@@ -62,7 +62,8 @@ class ProcessPackageLoader:
     REQUIRED_FILES = ("process.yaml", "procedures.yaml", "transactions.yaml", "messages.yaml")
 
     @classmethod
-    def load(cls, package_path: Path, *, shared_structures=None) -> ProcessPackage:
+    def load(cls, package_path: Path, *, shared_structures=None,
+             allow_unverified_catalog: bool = False) -> ProcessPackage:
         if not isinstance(package_path, Path):
             raise ProcessPackagePathError(code="EXPLICIT_PATH_REQUIRED", message="ProcessPackageLoader требует явно переданный pathlib.Path.")
         path = package_path.expanduser().resolve()
@@ -275,7 +276,7 @@ class ProcessPackageLoader:
             xsd_available=any((path / "xsd").glob("*.xsd")),
             classifier_values=cls.load_classifier_values(path / "classifiers"),
         )
-        ProcessPackageValidator().validate(package)
+        ProcessPackageValidator().validate(package, allow_unverified_catalog=allow_unverified_catalog)
         return package
 
     @classmethod
@@ -300,6 +301,103 @@ class ProcessPackageLoader:
         return result
 
     @classmethod
+    def _resolve_inherited_structured_rules(
+        cls,
+        code: str,
+        rules: dict[str, MessageRules],
+        *,
+        resolved_cache: dict[str, tuple[dict[str, Any], ...]],
+        visiting: set[str],
+    ) -> tuple[dict[str, Any], ...]:
+        if code in resolved_cache:
+            return resolved_cache[code]
+        if code in visiting:
+            raise ProcessPackageValidationError(
+                code="CYCLIC_RULE_INHERITANCE",
+                message=f"Cyclic table inheritance detected for message {code}.",
+            )
+        msg_rules = rules[code]
+        if not any(isinstance(r, Mapping) and r.get("kind") == "table_inheritance" for r in msg_rules.structured_rules):
+            resolved_cache[code] = msg_rules.structured_rules
+            return msg_rules.structured_rules
+
+        visiting.add(code)
+        try:
+            already_inherited_rows = {
+                r.get("inherited_source_row")
+                for r in msg_rules.structured_rules
+                if isinstance(r, Mapping) and r.get("inherited_source_row")
+            }
+            seen_rule_ids = {
+                r.get("rule_id")
+                for r in msg_rules.structured_rules
+                if isinstance(r, Mapping) and r.get("kind") != "table_inheritance" and r.get("rule_id")
+            }
+            expanded: list[dict[str, Any]] = []
+            for entry in msg_rules.structured_rules:
+                if not isinstance(entry, Mapping) or entry.get("kind") != "table_inheritance":
+                    expanded.append(entry)
+                    continue
+                src_code = entry.get("source_message")
+                if not src_code or src_code not in rules:
+                    raise ProcessPackageValidationError(
+                        code="INVALID_RULE_INHERITANCE_SOURCE",
+                        message=f"Inheritance source message {src_code!r} not found for {code}.",
+                    )
+                src_rules = rules[src_code]
+                if (
+                    msg_rules.structure_id
+                    and src_rules.structure_id
+                    and msg_rules.structure_id != src_rules.structure_id
+                ):
+                    raise ProcessPackageValidationError(
+                        code="INHERITANCE_STRUCTURE_MISMATCH",
+                        message=f"Message {code} ({msg_rules.structure_id}) cannot inherit from {src_code} ({src_rules.structure_id}).",
+                    )
+                src_resolved = cls._resolve_inherited_structured_rules(
+                    src_code, rules, resolved_cache=resolved_cache, visiting=visiting,
+                )
+                row_range = entry.get("row_range")
+                min_row, max_row = (int(row_range[0]), int(row_range[1])) if row_range else (None, None)
+                excluded = set(entry.get("exclude_source_rows") or ())
+                parent_row_id = entry.get("source_row_id")
+                parent_refs = list(entry.get("source_refs") or ())
+
+                for src_rule in src_resolved:
+                    if not isinstance(src_rule, Mapping):
+                        continue
+                    src_row_id = src_rule.get("source_row_id")
+                    if not src_row_id or src_row_id in excluded or src_row_id in already_inherited_rows:
+                        continue
+                    if min_row is not None and max_row is not None:
+                        tail = src_row_id.rsplit(".", 1)[-1]
+                        if not tail.isdigit() or not (min_row <= int(tail) <= max_row):
+                            continue
+                    cloned = dict(src_rule)
+                    src_rule_id = src_rule.get("rule_id") or src_row_id
+                    suffix = src_rule_id.split(".", 4)[-1] if src_rule_id.startswith(f"{src_code}.") else src_rule_id
+                    new_rule_id = f"{code}.INHERITED.{suffix}"
+                    if new_rule_id in seen_rule_ids:
+                        continue
+                    seen_rule_ids.add(new_rule_id)
+                    cloned["rule_id"] = new_rule_id
+                    cloned["inherited_source_row"] = src_row_id
+                    if parent_row_id:
+                        cloned["source_row_id"] = parent_row_id
+                    cloned["message_code"] = code
+                    if parent_refs:
+                        cloned["source_refs"] = [*parent_refs, *list(src_rule.get("source_refs") or ())]
+                    diag = cloned.get("diagnostic")
+                    if isinstance(diag, str) and diag.startswith(f"{src_code}:"):
+                        cloned["diagnostic"] = f"{code}:{diag[len(src_code) + 1:]}"
+                    expanded.append(cloned)
+            result = tuple(expanded)
+            resolved_cache[code] = result
+            return result
+        finally:
+            visiting.remove(code)
+
+    @classmethod
     def load_rules(cls, rules_path: Path) -> dict[str, MessageRules]:
         """Read a rule catalog for inspection without activating a process edition."""
         rules = {}
@@ -313,6 +411,21 @@ class ProcessPackageLoader:
                 source_text=item.get("source_text"), normalized_field_reference=item.get("normalized_field_reference"),
                 source_refs=_refs(item.get("source_refs")),
             )
+        resolved_cache: dict[str, tuple[dict[str, Any], ...]] = {}
+        for code in sorted(rules):
+            resolved = cls._resolve_inherited_structured_rules(
+                code, rules, resolved_cache=resolved_cache, visiting=set(),
+            )
+            if resolved is not rules[code].structured_rules:
+                r = rules[code]
+                rules[code] = MessageRules(
+                    message_code=r.message_code, structure_id=r.structure_id, fixed_values=r.fixed_values,
+                    applies_to_structure=r.applies_to_structure,
+                    field_usage=r.field_usage, business_rules=r.business_rules, structured_rules=resolved,
+                    correlation_rules=r.correlation_rules, classifier_refs=r.classifier_refs,
+                    source_text=r.source_text, normalized_field_reference=r.normalized_field_reference,
+                    source_refs=r.source_refs,
+                )
         return rules
 
     @classmethod
