@@ -70,6 +70,19 @@ class StructuredRuleEvaluator:
             target = rule["target"]
             contexts = value_contexts(values, rule.get("ancestors", ()))
             if rule.get("condition") and not contexts:
+                condition = rule["condition"]
+                ancestors = rule.get("ancestors", ())
+                if (
+                    "min_occurs" in condition
+                    and ancestors
+                    and condition.get("target") == ancestors[-1]
+                    and value_contexts(values, ancestors[:-1])
+                ):
+                    return self.out(
+                        rule,
+                        RuleStatus.NOT_APPLICABLE,
+                        "Conditional field constraint min_occurs not reached.",
+                    )
                 return self.out(
                     rule,
                     RuleStatus.NOT_EVALUATED_EXTERNAL_CONTEXT,

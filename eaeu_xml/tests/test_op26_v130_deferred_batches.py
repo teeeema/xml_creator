@@ -563,7 +563,13 @@ class Op26V130DeferredBatchesTests(unittest.TestCase):
                 for ev in engine.validate_body("P.MM.01.MSG.001", addr_filled, mode="TEST").rule_evaluations
             }
             self.assertEqual(cls_evals["P.MM.01.MSG.001.SOURCE_ROW.68.REQ_ADDR_KIND_4"], RuleStatus.PASS)
-            self.assertEqual(cls_evals["P.MM.01.MSG.001.SOURCE_ROW.68.CLS_1066_4"], RuleStatus.NOT_EVALUATED_EXTERNAL_REFERENCE)
+            self.assertEqual(cls_evals["P.MM.01.MSG.001.SOURCE_ROW.68.CLS_1066_4"], RuleStatus.PASS)
+            bad_1066 = {**addr_missing, f"{addr_prefix}/AddressKindCode": "88"}
+            bad_evals = {
+                ev.rule_id: ev.status
+                for ev in engine.validate_body("P.MM.01.MSG.001", bad_1066, mode="TEST").rule_evaluations
+            }
+            self.assertEqual(bad_evals["P.MM.01.MSG.001.SOURCE_ROW.68.CLS_1066_4"], RuleStatus.FAIL)
 
     def test_batch10_local_disambiguated_rules_and_zero_unsupported(self):
         from pathlib import Path
@@ -635,6 +641,44 @@ class Op26V130DeferredBatchesTests(unittest.TestCase):
             }
             ev20 = {ev.rule_id: ev.status for ev in engine.validate_body("P.MM.01.MSG.020", msg20_fail, mode="TEST").rule_evaluations}
             self.assertEqual(ev20["P.MM.01.MSG.020.SOURCE_ROW.7.REQ_ATTR_KIND_NAME"], RuleStatus.FAIL)
+
+    def test_batch15_applicability_min_occurs_and_file_name_scope(self):
+        from pathlib import Path
+        from eaeu_xml.application import DevelopmentCatalogHarness
+
+        v130 = Path(__file__).resolve().parents[2] / "P.MM.01_OP_26" / "versions" / "1.3.0"
+        with DevelopmentCatalogHarness(v130) as harness:
+            engine = harness.application._engine(harness.process_code)
+            # ShelfLifeDurationDetails absent while PackageDetails present -> min_occurs=2 is FALSE -> NOT_APPLICABLE
+            msg01_vals = {
+                "DrugRegistrationDetails": None,
+                "DrugRegistrationDetails/DrugDetails": None,
+                "DrugRegistrationDetails/DrugDetails/PackageFormDetails": None,
+                "DrugRegistrationDetails/DrugDetails/PackageFormDetails/PackageDetails": None,
+            }
+            ev01 = {ev.rule_id: ev.status for ev in engine.validate_body("P.MM.01.MSG.001", msg01_vals, mode="TEST").rule_evaluations}
+            self.assertEqual(ev01["P.MM.01.MSG.001.SOURCE_ROW.87.Afae84880ed4a"], RuleStatus.NOT_APPLICABLE)
+
+            # MSG.020 DrugRegistrationFileName: RegistrationFileIndicator == '1' -> NOT_APPLICABLE; '0' + missing code -> EXTERNAL_CONTEXT
+            ev20_ind1 = {
+                ev.rule_id: ev.status
+                for ev in engine.validate_body(
+                    "P.MM.01.MSG.020",
+                    {"RegistrationDossierDocDetails": None, "RegistrationDossierDocDetails/RegistrationFileIndicator": "1"},
+                    mode="TEST",
+                ).rule_evaluations
+            }
+            self.assertEqual(ev20_ind1["P.MM.01.MSG.020.SOURCE_ROW.9.A7722f638870d"], RuleStatus.NOT_APPLICABLE)
+
+            ev20_ind0 = {
+                ev.rule_id: ev.status
+                for ev in engine.validate_body(
+                    "P.MM.01.MSG.020",
+                    {"RegistrationDossierDocDetails": None, "RegistrationDossierDocDetails/RegistrationFileIndicator": "0"},
+                    mode="TEST",
+                ).rule_evaluations
+            }
+            self.assertEqual(ev20_ind0["P.MM.01.MSG.020.SOURCE_ROW.9.A7722f638870d"], RuleStatus.NOT_EVALUATED_EXTERNAL_CONTEXT)
 
 
 if __name__ == "__main__":

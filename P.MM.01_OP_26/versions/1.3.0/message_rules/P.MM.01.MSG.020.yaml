@@ -1164,12 +1164,22 @@
       ],
       "container": false,
       "condition": {
-        "target": "RegistrationDossierDocDetails/DrugRegistrationFileCode",
-        "allowed_values": [
-          "0199",
-          "0299",
-          "0399",
-          "0499"
+        "all_of": [
+          {
+            "target": "RegistrationDossierDocDetails/RegistrationFileIndicator",
+            "allowed_values": [
+              "0"
+            ]
+          },
+          {
+            "target": "RegistrationDossierDocDetails/DrugRegistrationFileCode",
+            "allowed_values": [
+              "0199",
+              "0299",
+              "0399",
+              "0499"
+            ]
+          }
         ]
       },
       "rule_id": "P.MM.01.MSG.020.SOURCE_ROW.9.A7722f638870d",
@@ -1945,12 +1955,22 @@
       ],
       "container": false,
       "condition": {
-        "target": "RegistrationDossierDocDetails/DrugRegistrationFileCode",
-        "allowed_values": [
-          "0199",
-          "0299",
-          "0399",
-          "0499"
+        "all_of": [
+          {
+            "target": "RegistrationDossierDocDetails/RegistrationFileIndicator",
+            "allowed_values": [
+              "0"
+            ]
+          },
+          {
+            "target": "RegistrationDossierDocDetails/DrugRegistrationFileCode",
+            "allowed_values": [
+              "0199",
+              "0299",
+              "0399",
+              "0499"
+            ]
+          }
         ]
       },
       "rule_id": "P.MM.01.MSG.020.SOURCE_ROW.28.A7722f638870d",

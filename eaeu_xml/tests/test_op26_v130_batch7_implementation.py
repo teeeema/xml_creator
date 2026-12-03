@@ -91,10 +91,10 @@ def v130_env():
 # ==============================================================================
 
 def test_batch7_all_22_classifier_datasets_and_43_aliases_loaded(v130_env):
-    """Verify that all 22 official classifier datasets and 43 aliases load correctly."""
+    """Verify that all 23 official/local classifier datasets and 45 aliases load correctly."""
     _, classifiers, _ = v130_env
-    assert len(classifiers) == 43
-    for ref in ["1016", "1018", "1019", "1020", "1030", "1033", "1041", "2021",
+    assert len(classifiers) == 45
+    for ref in ["1016", "1018", "1019", "1020", "1030", "1033", "1041", "1066", "2021",
                 "2039", "2040", "2041", "2044", "2045", "2046", "2047", "2049",
                 "2055", "2057", "2058", "2059", "2064", "EAEU_MEMBER_STATES"]:
         assert ref in classifiers

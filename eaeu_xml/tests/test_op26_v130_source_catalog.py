@@ -41,10 +41,10 @@ class Op26SourceCatalogTests(unittest.TestCase):
         self.assertNotIn('P.MM.01.CLS.010', codes)
         self.assertTrue({'P.MM.01.CLS.028', 'P.MM.01.CLS.029'} <= codes)
         self.assertTrue(data['datasets_available'])
-        self.assertEqual(data['complete_dataset_count'], 21)
-        # 21 Table 11 official snapshots + 1 local treaty dataset (EAEU_MEMBER_STATES.json) = 22 physical files
-        self.assertEqual(len(list((PACKAGE/'classifiers').glob('*.json'))), 22)
-        self.assertEqual(sum(c['dataset_status']=='COMPLETE_OFFICIAL_SNAPSHOT' for c in data['classifiers']), 21)
+        self.assertEqual(data['complete_dataset_count'], 22)
+        # 22 Table 11 official snapshots + 1 local treaty dataset (EAEU_MEMBER_STATES.json) = 23 physical files
+        self.assertEqual(len(list((PACKAGE/'classifiers').glob('*.json'))), 23)
+        self.assertEqual(sum(c['dataset_status']=='COMPLETE_OFFICIAL_SNAPSHOT' for c in data['classifiers']), 22)
         # Decision 77 amended classifiers remain strictly without claiming unacquired datasets:
         amended = {c['classifier_code']: c for c in data['classifiers']}
         self.assertEqual(amended['P.MM.01.CLS.028']['dataset_status'], 'SOURCE_BLOCKED')
@@ -53,7 +53,7 @@ class Op26SourceCatalogTests(unittest.TestCase):
     def test_verified_datasets_have_consistent_physical_snapshots(self):
         data = read(PACKAGE / 'classifier_references.yaml')
         complete = [c for c in data['classifiers'] if c['dataset_status'] == 'COMPLETE_OFFICIAL_SNAPSHOT']
-        self.assertEqual(len(complete), 21)
+        self.assertEqual(len(complete), 22)
         for c in complete:
             nsi = c['official_nsi_code']
             path = PACKAGE / 'classifiers' / f"{nsi}.json"
@@ -76,7 +76,7 @@ class Op26SourceCatalogTests(unittest.TestCase):
         by_code = {c['classifier_code']: c for c in data['classifiers']}
         self.assertEqual(by_code['P.CLS.109']['dataset_status'], 'SOURCE_BLOCKED')
         self.assertEqual(by_code['P.CLS.112']['dataset_status'], 'SOURCE_BLOCKED')
-        self.assertEqual(by_code['P.CLS.048']['dataset_status'], 'METADATA_ONLY_NON_FLAT_CODES')
+        self.assertEqual(by_code['P.CLS.048']['dataset_status'], 'COMPLETE_OFFICIAL_SNAPSHOT')
         # None of the blocked classifiers should have a fabricated file in classifiers/
         for c in blocked:
             code = c['classifier_code']

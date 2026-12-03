@@ -19,11 +19,11 @@ PACKAGE_DIR = Path(__file__).resolve().parents[1] / "versions" / "1.3.0"
 CLASSIFIERS_DIR = PACKAGE_DIR / "classifiers"
 
 EXPECTED_43_ALIASES = [
-    "1016", "1018", "1019", "1020", "1030", "1033", "1041", "2021", "2039",
+    "1016", "1018", "1019", "1020", "1030", "1033", "1041", "1066", "2021", "2039",
     "2040", "2041", "2044", "2045", "2046", "2047", "2049", "2055", "2057",
     "2058", "2059", "2064", "EAEU_MEMBER_STATES",
     "P.CLS.001", "P.CLS.008", "P.CLS.024", "P.CLS.038", "P.CLS.039",
-    "P.CLS.041", "P.CLS.044", "P.CLS.046", "P.CLS.054", "P.CLS.068",
+    "P.CLS.041", "P.CLS.044", "P.CLS.046", "P.CLS.048", "P.CLS.054", "P.CLS.068",
     "P.CLS.069", "P.CLS.099", "P.CLS.110", "P.CLS.111", "P.CLS.113",
     "P.MM.01.CLS.001", "P.MM.01.CLS.002", "P.MM.01.CLS.003",
     "P.MM.01.CLS.004", "P.MM.01.CLS.005", "P.MM.01.CLS.007"
@@ -48,6 +48,7 @@ ALIAS_PAIRS = [
     ("1019", "P.CLS.110"),
     ("1030", "P.MM.01.CLS.005"),
     ("1041", "P.CLS.008"),
+    ("1066", "P.CLS.048"),
     ("2044", "P.CLS.039"),
     ("2045", "P.CLS.069"),
     ("2046", "P.CLS.113"),
@@ -60,7 +61,7 @@ class ClassifierPositiveTests(unittest.TestCase):
         cls.classifiers = ProcessPackageLoader.load_classifier_values(CLASSIFIERS_DIR)
 
     def test_exactly_43_aliases_registered(self):
-        self.assertEqual(len(self.classifiers), 43)
+        self.assertEqual(len(self.classifiers), 45)
         for alias in EXPECTED_43_ALIASES:
             with self.subTest(alias=alias):
                 self.assertIn(alias, self.classifiers)
@@ -77,7 +78,7 @@ class ClassifierPositiveTests(unittest.TestCase):
             "2039": 5622, "2059": 60, "2041": 296, "1020": 28, "1033": 9,
             "2047": 158, "2057": 841, "2064": 556, "2049": 24, "2058": 297,
             "2040": 26, "1018": 4, "2055": 185, "2021": 249, "1016": 9578,
-            "1019": 701, "1030": 278, "1041": 9, "2044": 83, "2045": 320,
+            "1019": 701, "1030": 278, "1041": 9, "1066": 8, "2044": 83, "2045": 320,
             "2046": 224, "EAEU_MEMBER_STATES": 5
         }
         for code, count in expected_counts.items():

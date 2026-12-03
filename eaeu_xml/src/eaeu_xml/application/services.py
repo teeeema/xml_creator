@@ -14,7 +14,7 @@ from eaeu_xml.process_packages.loader import ProcessPackageLoader
 class ProcessDiscoveryService:
     """Discovers valid packages below an explicit caller-owned root."""
 
-    def discover_processes(self, root: Path) -> tuple[ProcessView, ...]:
+    def discover_processes(self, root: Path, *, allow_unverified_catalog: bool = False) -> tuple[ProcessView, ...]:
         if not isinstance(root, Path):
             raise TypeError("processes_root must be pathlib.Path")
         if not root.is_dir():
@@ -24,7 +24,7 @@ class ProcessDiscoveryService:
             if not all((path / name).is_file() for name in ProcessPackageLoader.REQUIRED_FILES):
                 continue
             try:
-                package = ProcessPackageLoader.load(path)
+                package = ProcessPackageLoader.load(path, allow_unverified_catalog=allow_unverified_catalog)
             except ProcessPackageError:
                 continue
             results.append(ProcessView(package.process.process_code, package.process.name,
@@ -38,7 +38,8 @@ class TestDataGenerator:
 
     def generate(self, form: FormDefinition, *, seed: int = 0,
                  structured_rules=(), mode: str = "test",
-                 existing_values: Mapping[str, object] | None = None) -> dict[str, object]:
+                 existing_values: Mapping[str, object] | None = None,
+                 classifier_values: Mapping[str, object] | None = None) -> dict[str, object]:
         if mode not in {"test", "required"}:
             raise ValueError(f"Unknown form data mode: {mode}")
         if form.generation_status in {"NORMATIVE_CONFLICT", "UNRESOLVED_STRUCTURE_VERSION"}:
@@ -198,11 +199,33 @@ class TestDataGenerator:
                 return
             if mode == "required" and field.classifier and field.fixed_value is None and not field.allowed_values:
                 return
+            if field.classifier and field.fixed_value is None and field.path not in (existing_values or {}) and result.get(field.path) in (None, "", [], ()):
+                refs = {
+                    str(rule.get("classifier_ref"))
+                    for rule in structured_rules
+                    if rule.get("kind") == "field_constraint"
+                    and rule.get("operation") == "CLASSIFIER"
+                    and rule.get("target") == field.path
+                    and rule.get("classifier_ref")
+                }
+                candidates = field.allowed_values
+                if refs:
+                    datasets = [(classifier_values or {}).get(ref, ()) for ref in refs]
+                    candidates = tuple(candidate for candidate in (
+                        set(field.allowed_values) if field.allowed_values
+                        else set.intersection(*(set(dataset) for dataset in datasets))
+                    ) if all(candidate in dataset for dataset in datasets))
+                candidate = next((item for item in candidates
+                                  if self._matches_pattern(item, field.pattern)), None)
+                if candidate is not None:
+                    result[field.path] = candidate
             if field.children:
                 if field.path not in result:
                     if field.ui_input_policy == "GROUP":
                         requires_structural_presence = field.path in structural_presence_paths
-                        item = ((field.example_value if field.example_value is not None else self._value(field, random))
+                        item = ((field.fixed_value if field.fixed_value is not None else
+                                 field.allowed_values[0] if field.allowed_values else
+                                 field.example_value if field.example_value is not None else self._value(field, random))
                                 if all(child.is_attribute for child in field.children)
                                 else ("" if requires_structural_presence and not field.repeatable else None))
                         result[field.path] = ([item] * max(1, field.min_occurs or 0)
@@ -214,14 +237,38 @@ class TestDataGenerator:
                 for child in field.children:
                     visit(child)
                 return
-            if result.get(field.path) not in (None, "", [], ()):
-                return
+            current = result.get(field.path)
+            if current not in (None, "", [], ()):
+                facets_ok = (
+                    all(item is None or self._matches_facets(field, item) for item in current)
+                    if isinstance(current, list)
+                    else self._matches_facets(field, current)
+                )
+                if field.path in (existing_values or {}) or facets_ok:
+                    return
             value = field.fixed_value if field.fixed_value is not None else self._value(field, random)
+            if field.classifier and field.fixed_value is None:
+                classifier_refs = {
+                    str(rule.get("classifier_ref"))
+                    for rule in structured_rules
+                    if rule.get("kind") == "field_constraint"
+                    and rule.get("operation") == "CLASSIFIER"
+                    and rule.get("target") == field.path
+                    and rule.get("classifier_ref")
+                }
+                candidates = field.allowed_values
+                if classifier_refs:
+                    candidates = tuple(candidate for candidate in candidates
+                                       if all(candidate in (classifier_values or {}).get(ref, ())
+                                              for ref in classifier_refs))
+                value = next((candidate for candidate in candidates
+                              if self._matches_facets(field, candidate)), None)
             if mode == "required" and field.allowed_values and field.fixed_value is None:
-                value = field.allowed_values[0]
-            if mode == "required" and field.pattern:
+                value = next((candidate for candidate in field.allowed_values
+                                  if self._matches_facets(field, candidate)), None)
+            if mode == "required" and field.pattern and field.fixed_value is None:
                 try:
-                    matches = re.fullmatch(field.pattern, str(value)) is not None
+                    matches = value is not None and re.fullmatch(field.pattern, str(value)) is not None
                 except re.error:
                     matches = False
                 if not matches:
@@ -234,6 +281,19 @@ class TestDataGenerator:
                     except re.error:
                         return
                     value = candidate
+            if value is not None and not self._matches_facets(field, value):
+                value = next((candidate for candidate in
+                              (*field.allowed_values, field.example_value)
+                              if candidate is not None and self._matches_facets(field, candidate)), None)
+                if value is None:
+                    value = self._pattern_sample(field.pattern)
+            if value is not None and not self._matches_facets(field, value):
+                # A generic TEST placeholder is not a valid candidate merely
+                # because a field is required. Leave it absent unless a safe,
+                # source-backed candidate (example/enum/fixed) is available.
+                value = next((candidate for candidate in
+                              (*field.allowed_values, field.example_value)
+                              if candidate is not None and self._matches_facets(field, candidate)), None)
             result[field.path] = [value] * field.min_occurs if field.repeatable and (field.min_occurs or 0) > 1 else value
 
         for field in form.fields:
@@ -255,7 +315,8 @@ class TestDataGenerator:
                 elif isinstance(value, list) and len(value) < minimum:
                     result[path] = [*value, *([None] * (minimum - len(value)))]
         self._apply_structured_rules(result, fields_by_path, structured_rules, random,
-                                     existing_values or {})
+                                     existing_values or {}, mode=mode,
+                                     classifier_values=classifier_values or {})
         for field in form.fields:
             visit(field)
         for field in fields_by_path.values():
@@ -276,6 +337,50 @@ class TestDataGenerator:
             if isinstance(parent_value, list) and len(parent_value) > 1 and not isinstance(result[field.path], list):
                 result[field.path] = [result[field.path]] * len(parent_value)
         self._apply_literal_rules(result, fields_by_path, structured_rules, existing_values or {})
+        # Literal rules can populate the same field after the enum/classifier
+        # intersection pass (for example, a generic IN condition). Reconcile
+        # generated—not caller-supplied—values once more so rule application
+        # order cannot leave a candidate outside another explicit constraint.
+        constrained_values: dict[str, set[str]] = {}
+        for rule in structured_rules:
+            if rule.get("kind") != "field_constraint" or rule.get("operation") not in {"ENUM", "CLASSIFIER"}:
+                continue
+            target = rule.get("target")
+            field = fields_by_path.get(target)
+            if field is None or target in (existing_values or {}):
+                continue
+            if rule["operation"] == "ENUM":
+                allowed = set(rule.get("allowed_values") or field.allowed_values)
+            else:
+                allowed = set((classifier_values or {}).get(rule.get("classifier_ref"), ()))
+            if target in constrained_values:
+                constrained_values[target].intersection_update(allowed)
+            else:
+                constrained_values[target] = allowed
+        for path, candidates in constrained_values.items():
+            field = fields_by_path[path]
+            if field.allowed_values:
+                candidates.intersection_update(field.allowed_values)
+            current = result.get(path)
+            if isinstance(current, list) and any(
+                item in candidates and self._matches_facets(field, item) for item in current
+            ):
+                continue
+            if current in candidates and self._matches_facets(field, current):
+                continue
+            candidate = next((item for item in sorted(candidates)
+                              if self._matches_facets(field, item)), None)
+            if candidate is not None:
+                result[path] = candidate
+        for field in fields_by_path.values():
+            if field.path in (existing_values or {}) or field.path not in result:
+                continue
+            value = result[field.path]
+            if value is None or isinstance(value, list) or self._matches_facets(field, value):
+                continue
+            candidate = self._pattern_sample(field.pattern)
+            if candidate is not None and self._matches_facets(field, candidate):
+                result[field.path] = candidate
         for field in sorted(fields_by_path.values(), key=lambda item: item.path.count("/")):
             if field.path not in result or (existing_values and field.path in existing_values):
                 continue
@@ -283,6 +388,10 @@ class TestDataGenerator:
             parent_value = result.get(parent_path)
             if isinstance(parent_value, list) and len(parent_value) > 1 and not isinstance(result[field.path], list):
                 result[field.path] = [result[field.path]] * len(parent_value)
+        self._finalize_test_constraints(
+            result, fields_by_path, structured_rules, random,
+            existing_values or {}, mode=mode, classifier_values=classifier_values or {},
+        )
         self.align_sample_attributes(result, fields_by_path.values())
         return result
 
@@ -329,9 +438,9 @@ class TestDataGenerator:
             return candidate
 
         def assign(path, value):
-            if path not in values or path in existing_values or path not in fields_by_path:
+            if path in existing_values or path not in fields_by_path:
                 return
-            current = values[path]
+            current = values.get(path)
             if isinstance(current, list):
                 def replace(items):
                     return [replace(item) if isinstance(item, list) else value for item in items]
@@ -748,10 +857,17 @@ class TestDataGenerator:
                     value_field = aggregate.get("value_field")
                     if collection and value_field:
                         paths.add(f"{collection}/{value_field}")
+            elif kind == "field_constraint":
+                operation = rule.get("operation")
+                if operation == "AT_LEAST_ONE":
+                    paths.update(rule.get("ancestors", ()))
+                    paths.update(rule.get("targets", ()))
+                elif operation == "CARDINALITY" and rule.get("min_occurs", 0) > 0:
+                    paths.add(rule.get("target"))
         return paths
 
     def _apply_structured_rules(self, values, fields_by_path, rules, random,
-                                existing_values=None) -> None:
+                                existing_values=None, *, mode="test", classifier_values=None) -> None:
         """Make generated values satisfy the executable declarative rule subset.
 
         The form remains the source of datatype examples; rules only say which
@@ -761,11 +877,144 @@ class TestDataGenerator:
         collections: dict[str, list[object]] = {}
         existing_values = existing_values or {}
         from eaeu_xml.process_packages.rules_engine import StructuredRuleEvaluator
-        evaluator = StructuredRuleEvaluator()
+        evaluator = StructuredRuleEvaluator(classifier_values or {})
 
         def default_value(path):
             field = fields_by_path.get(path)
             return self._value(field, random) if field else "TEST"
+
+        def assign_generated(path, value):
+            """Assign a generated constraint without replacing caller input."""
+            if path in existing_values or path not in fields_by_path:
+                return
+            current = values.get(path)
+            if isinstance(current, list):
+                values[path] = [value for _ in current]
+            else:
+                values[path] = value
+
+        def valid_candidate(field, candidate):
+            if candidate is None:
+                return False
+            if not self._matches_pattern(candidate, field.pattern):
+                return False
+            return True
+
+        def assign_in_context(path, context, value):
+            """Set one path value in the aligned repeatable owner context."""
+            if hasattr(context, "indexes"):
+                indexes = context.indexes
+            else:
+                indexes = tuple(
+                    index
+                    for ancestor, index, _count, is_list in (context or ())
+                    if is_list and path.startswith(ancestor + "/")
+                )
+            current = values.get(path)
+            if not indexes:
+                if path not in existing_values:
+                    values[path] = value
+                return
+            updated = list(current) if isinstance(current, list) else []
+            cursor = updated
+            for depth, index in enumerate(indexes):
+                while len(cursor) <= index:
+                    cursor.append(None)
+                if depth == len(indexes) - 1:
+                    if path not in existing_values and cursor[index] in (None, "", []):
+                        cursor[index] = value
+                    break
+                if not isinstance(cursor[index], list):
+                    cursor[index] = []
+                cursor = cursor[index]
+            values[path] = updated
+
+        # Materialize structure/facet fixed values on already selected parents.
+        # Optional parents are not invented merely because a child has a fixed
+        # attribute; once a parent is present, however, its fixed children are
+        # deterministic and must be emitted.
+        for field in fields_by_path.values():
+            if field.fixed_value is None or field.path in existing_values:
+                continue
+            parent = field.path.rpartition("/")[0]
+            if parent in values or any(path.startswith(parent + "/") for path in values):
+                assign_generated(field.path, field.fixed_value)
+
+        # Resolve overlapping enum/classifier constraints as one candidate
+        # intersection. Applying each rule sequentially would let a later
+        # classifier overwrite an earlier, incompatible enum value.
+        constrained_paths = {
+            rule.get("target") for rule in rules
+            if rule.get("kind") == "field_constraint"
+            and rule.get("operation") in {"ENUM", "CLASSIFIER"}
+        }
+        for target in constrained_paths:
+            field = fields_by_path.get(target)
+            if field is None or target in existing_values:
+                continue
+            constraints = [rule for rule in rules if rule.get("kind") == "field_constraint"
+                           and rule.get("target") == target
+                           and rule.get("operation") in {"ENUM", "CLASSIFIER"}]
+            candidates = None
+            for constraint in constraints:
+                if constraint.get("operation") == "ENUM":
+                    allowed = set(constraint.get("allowed_values") or field.allowed_values)
+                else:
+                    allowed = set(classifier_values.get(constraint.get("classifier_ref"), ()))
+                candidates = allowed if candidates is None else candidates.intersection(allowed)
+            if field.allowed_values:
+                candidates = set(field.allowed_values) if candidates is None else candidates.intersection(field.allowed_values)
+            candidate = next((item for item in sorted(candidates or ())
+                              if self._matches_facets(field, item)), None)
+            if candidate is not None:
+                assign_generated(target, candidate)
+
+        # FIXED rules are not candidates; their exact source-declared value is
+        # retained and the validator reports any conflict with other rules.
+        for rule in rules:
+            if rule.get("kind") != "field_constraint":
+                continue
+            target = rule.get("target")
+            field = fields_by_path.get(target)
+            if field is None or target in existing_values:
+                continue
+            operation = rule.get("operation")
+            if operation == "FIXED":
+                assign_generated(target, rule.get("value"))
+
+        # AT_LEAST_ONE describes an explicit choice among source-declared paths.
+        # Materialize a candidate only in contexts whose stated condition applies;
+        # never synthesize values for a classifier with no compatible snapshot.
+        from eaeu_xml.process_packages.rules_engine import field_filled, value_contexts
+        for rule in rules:
+            if rule.get("kind") != "field_constraint" or rule.get("operation") != "AT_LEAST_ONE":
+                continue
+            ancestors = rule.get("ancestors", ())
+            contexts = value_contexts(values, ancestors) if ancestors else [()]
+            condition = rule.get("condition")
+            for context in contexts:
+                if condition:
+                    matched = evaluator._field_condition_matches(condition, values, context)
+                    if matched is not True:
+                        continue
+                if any(field_filled(values, target, context) for target in rule.get("targets", ())):
+                    continue
+                for target in rule.get("targets", ()):
+                    field = fields_by_path.get(target)
+                    if field is None or target in existing_values:
+                        continue
+                    candidate = next((item for item in (
+                        ([field.fixed_value] if field.fixed_value is not None else [])
+                        + list(field.allowed_values)
+                        + ([field.example_value] if field.example_value is not None else [])
+                    ) if valid_candidate(field, item)), None)
+                    if candidate is None and mode == "test" and not field.classifier:
+                        fallback = default_value(target)
+                        if valid_candidate(field, fallback):
+                            candidate = fallback
+                    if candidate is not None:
+                        assign_in_context(target, context, candidate)
+                        break
 
         def ensure_collection(path, count):
             field = fields_by_path.get(path)
@@ -781,12 +1030,32 @@ class TestDataGenerator:
                 existing = values.get(path)
                 has_descendants = any(key.startswith(path + "/") for key in values)
                 existing_count = len(existing) if isinstance(existing, list) else int(existing is not None or has_descendants)
-                current = [None] * max(count, existing_count)
+                current = ["" if field.children else None] * max(count, existing_count)
                 collections[path] = current
             elif len(current) < count:
                 current.extend([None] * (count - len(current)))
             values[path] = current
             return current
+
+        for rule in rules:
+            if rule.get("kind") == "field_constraint" and rule.get("operation") == "CARDINALITY":
+                minimum = rule.get("min_occurs", 0)
+                if minimum:
+                    ensure_collection(rule["target"], minimum)
+
+        for rule in rules:
+            if rule.get("kind") != "field_constraint" or rule.get("operation") != "POSITIONAL_VALUES":
+                continue
+            target = rule.get("target")
+            field = fields_by_path.get(target)
+            if not field or target in existing_values:
+                continue
+            count = max(field.min_occurs or 0, rule.get("min_occurs", 0), 1)
+            if field.repeatable:
+                values[target] = [rule.get("first_value") if index == 0 else rule.get("other_value")
+                                  for index in range(count)]
+            elif target not in values or values.get(target) is None:
+                values[target] = rule.get("first_value")
 
         def set_collection_field(collection, field_name, index, value):
             items = ensure_collection(collection, index + 1)
@@ -918,6 +1187,222 @@ class TestDataGenerator:
                     values, rule, collections, existing_values,
                     default_value, set_collection_field,
                 )
+
+    def _finalize_test_constraints(
+        self,
+        values: dict[str, object],
+        fields_by_path: Mapping[str, FieldView],
+        rules,
+        random: Random,
+        existing_values: Mapping[str, object],
+        *,
+        mode: str = "test",
+        classifier_values: Mapping[str, object] | None = None,
+    ) -> None:
+        """Enforce FORBIDDEN/REQUIRED field_constraints and compute normative DocUUId on generated data."""
+        import base64
+        from eaeu_xml.process_packages.doc_uuid import (
+            compute_doc_uuid_from_base64,
+            compute_doc_uuid_from_bytes,
+            compute_doc_uuid_from_xml,
+        )
+        from eaeu_xml.process_packages.rules_engine import (
+            StructuredRuleEvaluator,
+            field_filled,
+            leaf_values,
+            node_values,
+            value_contexts,
+        )
+
+        evaluator = StructuredRuleEvaluator(classifier_values or {})
+
+        def _context_indexes(path: str, context) -> tuple[int, ...]:
+            return tuple(
+                index
+                for ancestor, index, _count, is_list in (context or ())
+                if is_list and path.startswith(ancestor + "/")
+            )
+
+        def _clear_at(path: str, context) -> None:
+            if path in existing_values:
+                return
+            indexes = _context_indexes(path, context)
+            if not indexes:
+                values.pop(path, None)
+                return
+            current = values.get(path)
+            if not isinstance(current, list):
+                values.pop(path, None)
+                return
+            cursor = current
+            for depth, index in enumerate(indexes):
+                if not isinstance(cursor, list) or index >= len(cursor):
+                    return
+                if depth == len(indexes) - 1:
+                    cursor[index] = None
+                    return
+                cursor = cursor[index]
+
+        def _set_at(path: str, context, val: object) -> None:
+            if path in existing_values:
+                return
+            indexes = _context_indexes(path, context)
+            if not indexes:
+                values[path] = val
+                return
+            current = values.get(path)
+            updated = list(current) if isinstance(current, list) else []
+            cursor = updated
+            for depth, index in enumerate(indexes):
+                while len(cursor) <= index:
+                    cursor.append(None)
+                if depth == len(indexes) - 1:
+                    cursor[index] = val
+                    break
+                if not isinstance(cursor[index], list):
+                    cursor[index] = []
+                cursor = cursor[index]
+            values[path] = updated
+
+        for rule in rules:
+            if rule.get("kind") != "field_constraint":
+                continue
+            op = rule.get("operation")
+            if op not in {"FORBIDDEN", "REQUIRED"}:
+                continue
+            target = rule.get("target")
+            if not target:
+                continue
+            contexts = value_contexts(values, rule.get("ancestors", ()))
+            condition = rule.get("condition")
+            for context in contexts:
+                if condition:
+                    if evaluator._field_condition_matches(condition, values, context) is not True:
+                        continue
+                if op == "FORBIDDEN":
+                    _clear_at(target, context)
+                    attr_prefix = target + "/@"
+                    desc_prefix = target + "/"
+                    for desc in [
+                        k
+                        for k in list(values)
+                        if (k.startswith(desc_prefix) if rule.get("container") else k.startswith(attr_prefix))
+                    ]:
+                        _clear_at(desc, context)
+                elif op == "REQUIRED":
+                    if target in existing_values or field_filled(values, target, context):
+                        continue
+                    field = fields_by_path.get(target)
+                    if field is None:
+                        continue
+                    candidate = next(
+                        (
+                            item
+                            for item in (
+                                ([field.fixed_value] if field.fixed_value is not None else [])
+                                + list(field.allowed_values)
+                                + ([field.example_value] if field.example_value is not None else [])
+                            )
+                            if item is not None and self._matches_facets(field, item)
+                        ),
+                        None,
+                    )
+                    if candidate is None and mode == "test" and not field.classifier:
+                        fallback = self._value(field, random)
+                        if fallback is not None and self._matches_facets(field, fallback):
+                            candidate = fallback
+                    if candidate is not None:
+                        _set_at(target, context, candidate)
+
+        if mode != "test":
+            return
+        for rule in rules:
+            if rule.get("kind") != "field_constraint" or rule.get("operation") != "AT_LEAST_ONE":
+                continue
+            ancestors = rule.get("ancestors", ())
+            contexts = value_contexts(values, ancestors) if ancestors else [()]
+            condition = rule.get("condition")
+            for context in contexts:
+                if condition:
+                    if evaluator._field_condition_matches(condition, values, context) is not True:
+                        continue
+                if any(field_filled(values, t, context) for t in rule.get("targets", ())):
+                    continue
+                chosen = False
+                for t in rule.get("targets", ()):
+                    field = fields_by_path.get(t)
+                    if field is None or t in existing_values:
+                        continue
+                    candidate = next(
+                        (
+                            item
+                            for item in (
+                                ([field.fixed_value] if field.fixed_value is not None else [])
+                                + list(field.allowed_values)
+                                + ([field.example_value] if field.example_value is not None else [])
+                            )
+                            if item is not None and self._matches_facets(field, item)
+                        ),
+                        None,
+                    )
+                    if candidate is not None:
+                        _set_at(t, context, candidate)
+                        chosen = True
+                        break
+                if not chosen:
+                    for t in rule.get("targets", ()):
+                        field = fields_by_path.get(t)
+                        if field is None or t in existing_values or field.classifier:
+                            continue
+                        fallback = self._value(field, random)
+                        if fallback is not None and self._matches_facets(field, fallback):
+                            _set_at(t, context, fallback)
+                            break
+
+        for rule in rules:
+            if rule.get("kind") != "doc_uuid_v5":
+                continue
+            target = rule.get("target")
+            if not target or target in existing_values:
+                continue
+            binary_source = rule.get("binary_source")
+            xml_sources = rule.get("xml_sources") or ()
+            for context in value_contexts(values, rule.get("ancestors", ())):
+                expected = None
+                if binary_source:
+                    bin_items = [
+                        v
+                        for v in leaf_values(node_values(values, binary_source, context))
+                        if v is not None and (not isinstance(v, str) or v.strip())
+                    ]
+                    if bin_items:
+                        try:
+                            expected = compute_doc_uuid_from_base64(bin_items[0])
+                        except (TypeError, ValueError):
+                            if binary_source not in existing_values:
+                                sample_b64 = base64.b64encode(b"TEST_DOC_PAYLOAD").decode("ascii")
+                                _set_at(binary_source, context, sample_b64)
+                                expected = compute_doc_uuid_from_bytes(b"TEST_DOC_PAYLOAD")
+                if expected is None and xml_sources:
+                    for xml_source in xml_sources:
+                        xml_items = [
+                            v
+                            for v in leaf_values(node_values(values, xml_source, context))
+                            if v is not None and (not isinstance(v, str) or v.strip())
+                        ]
+                        if xml_items:
+                            try:
+                                expected = compute_doc_uuid_from_xml(xml_items[0])
+                            except (TypeError, ValueError):
+                                expected = None
+                            if expected is not None:
+                                break
+                if expected is None and binary_source and binary_source in fields_by_path and binary_source not in existing_values:
+                    sample_b64 = base64.b64encode(b"TEST_DOC_PAYLOAD").decode("ascii")
+                    _set_at(binary_source, context, sample_b64)
+                    expected = compute_doc_uuid_from_bytes(b"TEST_DOC_PAYLOAD")
+                if expected is not None:
+                    _set_at(target, context, expected)
 
     @staticmethod
     def _satisfy_cross_instance_equality(values, rule, collections, existing_values,
@@ -1051,6 +1536,39 @@ class TestDataGenerator:
         if field.classifier: return "TEST_CLASSIFIER_PLACEHOLDER"
         if field.status == "DISPLAY_ONLY_UNRESOLVED_QNAME": return None
         return "TEST"
+
+    @staticmethod
+    def _matches_pattern(value, pattern):
+        if not pattern:
+            return True
+        try:
+            return re.fullmatch(pattern, str(value)) is not None
+        except re.error:
+            return False
+
+    @classmethod
+    def _matches_facets(cls, field: FieldView, value):
+        if value is None:
+            return False
+        text = str(value)
+        if field.min_length is not None and len(text) < field.min_length:
+            return False
+        if field.max_length is not None and len(text) > field.max_length:
+            return False
+        return cls._matches_pattern(value, field.pattern)
+
+    @staticmethod
+    def _pattern_sample(pattern):
+        """Return a neutral lexical sample for a small declared facet subset."""
+        return {
+            r"\d{6}": "000001",
+            r"\d{9}": "000000001",
+            r"[ABCDGHJLMNPRSV]\d{2}[A-Z]{2}\d{2}": "A01AA01",
+            r"[0-9A-Z]{2,3}|\d{3,4}": "001",
+            r"[a-z]{2}": "en",
+            r"[A-Z]{2}": "AA",
+            r"[A-Z0-9][A-Z0-9 -]{1,8}[A-Z0-9]": "A1",
+        }.get(pattern)
 
     @staticmethod
     def example_value(*, datatype: str | None, xml_name: str | None, classifier: str | None = None):
