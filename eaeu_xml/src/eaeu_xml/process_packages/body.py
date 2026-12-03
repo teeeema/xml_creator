@@ -49,7 +49,9 @@ class BodyValidationResult:
             return self.complete
         if any(issue.severity == IssueSeverity.ERROR for issue in self.issues):
             return False
-        return not any(getattr(item, "status", None) not in {RuleStatus.PASS} for item in self.rule_evaluations)
+        complete_statuses = {RuleStatus.PASS, RuleStatus.NOT_APPLICABLE}
+        return not any(getattr(item, "status", None) not in complete_statuses
+                       for item in self.rule_evaluations)
 
 
 @dataclass(frozen=True)
@@ -73,12 +75,34 @@ class StructuredProcessBodyProvider:
     def __init__(self, package: ProcessPackage) -> None:
         self.package = package
 
-    def validate_body(self, message_definition: MessageDefinition, structure_definition: StructureDefinition,
-                      user_values: Mapping[str, object], *, mode: GenerationMode = GenerationMode.STRICT) -> BodyValidationResult:
+    def validate_body(
+        self,
+        message_definition: MessageDefinition,
+        structure_definition: StructureDefinition,
+        user_values: Mapping[str, object],
+        *,
+        mode: GenerationMode = GenerationMode.STRICT,
+        complete_local_document: bool = False,
+        external_context: object | None = None,
+    ) -> BodyValidationResult:
         values = self._flatten(user_values)
         issues: list[BodyValidationIssue] = []
         fields_by_path = {field.path: field for field in structure_definition.fields}
         rules = self.package.rules.get(message_definition.message_code)
+        classifier_refs_by_field = {}
+        if rules:
+            for rule in rules.structured_rules:
+                if rule.get("operation") != "CLASSIFIER" or not rule.get("classifier_ref"):
+                    continue
+                target = rule.get("target")
+                if not isinstance(target, str):
+                    continue
+                if target not in fields_by_path and structure_definition.root_element:
+                    root_prefix = f"{structure_definition.root_element}/"
+                    if target.startswith(root_prefix):
+                        target = target[len(root_prefix):]
+                if target in fields_by_path:
+                    classifier_refs_by_field.setdefault(target, set()).add(str(rule["classifier_ref"]))
         supplied_values = dict(values)
         rule_evaluations=()
         if rules:
@@ -134,8 +158,12 @@ class StructuredProcessBodyProvider:
                     for value in leaf_values(raw):
                         if value is not None:
                             self._validate_datatype(field, value, issues)
+                    classifier_refs = set(classifier_refs_by_field.get(field.path, ()))
                     if field.classifier_ref:
-                        dataset = getattr(self.package, "classifier_values", {}).get(field.classifier_ref)
+                        classifier_refs.add(str(field.classifier_ref))
+                    if len(classifier_refs) == 1:
+                        classifier_ref = next(iter(classifier_refs))
+                        dataset = getattr(self.package, "classifier_values", {}).get(classifier_ref)
                         if dataset is None:
                             severity = IssueSeverity.ERROR if mode == GenerationMode.STRICT else IssueSeverity.WARNING
                             issues.append(self._issue("CLASSIFIER_DATASET_NOT_AVAILABLE", field.path, "Набор данных классификатора отсутствует; значение не проверено.", field, severity))
@@ -157,8 +185,14 @@ class StructuredProcessBodyProvider:
             # presence for complex containers; the structure owns that distinction.
             complex_paths = {field.path for field in structure_definition.fields
                              if field.field_id in children}
+            optional_local_paths = {field.path for field in structure_definition.fields
+                                    if field.min_occurs == 0}
             rule_evaluations = StructuredRuleEvaluator(
-                getattr(self.package, "classifier_values", {}), complex_paths=complex_paths,
+                getattr(self.package, "classifier_values", {}),
+                complex_paths=complex_paths,
+                optional_local_paths=optional_local_paths,
+                complete_local_document=complete_local_document,
+                external_context=external_context,
             ).evaluate_all(rules.structured_rules, values)
             for evaluation in rule_evaluations:
                 if evaluation.status is RuleStatus.FAIL:
@@ -169,19 +203,34 @@ class StructuredProcessBodyProvider:
         is_complete = not any(issue.severity == IssueSeverity.ERROR for issue in issues)
         if "DRAFT" in getattr(structure_definition, "status", ""):
             is_complete = False
-        elif any(getattr(item, "status", None) not in {RuleStatus.PASS} for item in rule_evaluations):
+        elif any(getattr(item, "status", None) not in {RuleStatus.PASS, RuleStatus.NOT_APPLICABLE}
+                 for item in rule_evaluations):
             is_complete = False
         return BodyValidationResult(tuple(issues), rule_evaluations, complete=is_complete)
 
-    def build_body(self, message_definition: MessageDefinition, structure_definition: StructureDefinition,
-                   user_values: Mapping[str, object], *, mode: GenerationMode = GenerationMode.STRICT) -> BodyPayload:
+    def build_body(
+        self,
+        message_definition: MessageDefinition,
+        structure_definition: StructureDefinition,
+        user_values: Mapping[str, object],
+        *,
+        mode: GenerationMode = GenerationMode.STRICT,
+        external_context: object | None = None,
+    ) -> BodyPayload:
         values = self._flatten(user_values)
         rules = self.package.rules.get(message_definition.message_code)
         if rules:
             for path, expected in rules.fixed_values.items():
                 if path not in values:
                     self._set_fixed_value(values, path, expected)
-        result = self.validate_body(message_definition, structure_definition, values, mode=mode)
+        result = self.validate_body(
+            message_definition,
+            structure_definition,
+            values,
+            mode=mode,
+            complete_local_document=True,
+            external_context=external_context,
+        )
         if not result.is_valid:
             raise BodyValidationError(code="BODY_VALIDATION_FAILED", message=f"Body содержит {len(result.issues)} issue(s).", issues=result.issues)
         return StructuredBodyPayload(self._serialize(structure_definition, values))

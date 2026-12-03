@@ -1,7 +1,14 @@
-"""Normative DocUUId (ISO/IEC 9834-8 UUIDv5 over nil namespace + SHA-1 hex) calculation.
+"""Normative DocUUId (ISO/IEC 9834-8 UUIDv5 over nil namespace + SHA-1) calculation.
 
 Reference: Decision of the EEC Board No. 140 of 24.12.2025 (amending Decision
-No. 122 of 25.10.2016), Information Interaction Rules, Section 11.
+No. 122 of 25.10.2016), Information Interaction Rules, Section 11, para [147].
+
+Normative blocker: Section 11 specifies UUIDv5 with nil namespace and SHA-1
+checksum of the document file, but does not explicitly specify whether the
+SHA-1 ``name`` input is lowercase 40-char hex, uppercase 40-char hex, or raw
+20-byte digest (nor XML canonicalization for nested XML payloads). This module
+uses lowercase 40-char ASCII hex (``hexdigest()``) as an explicit technical
+convention, not as a confirmed normative fact.
 """
 
 from __future__ import annotations
@@ -12,6 +19,8 @@ import hashlib
 import uuid
 
 NIL_UUID = uuid.UUID("00000000-0000-0000-0000-000000000000")
+SHA1_NAME_REPRESENTATION_CONVENTION = "lowercase_hex"
+DOC_UUID_NORMATIVE_BLOCKER = "DOC_UUID_SHA1_NAME_REPRESENTATION_UNCONFIRMED"
 
 
 def compute_doc_uuid_from_bytes(data: bytes) -> str:

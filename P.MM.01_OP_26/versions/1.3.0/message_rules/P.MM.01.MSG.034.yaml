@@ -1469,7 +1469,7 @@
     {
       "rule_id": "P.MM.01.MSG.034.SOURCE_ROW.1.DEFERRED",
       "source_row_id": "P.MM.01.MSG.034.SOURCE_ROW.1",
-      "kind": "unresolved_normative_requirement",
+      "kind": "external_context_constraint",
       "source_refs": [
         {
           "source_id": "SRC-PMM01-77",
@@ -1484,12 +1484,12 @@
         }
       ],
       "diagnostic": "CONTEXTUAL_OR_COMPOUND_REQUIREMENT",
-      "evaluation_status": "EXTERNAL_CONTEXT_REQUIRED"
+      "context_predicate": "registry_absent_by_application_id"
     },
     {
       "rule_id": "P.MM.01.MSG.034.SOURCE_ROW.2.DEFERRED",
       "source_row_id": "P.MM.01.MSG.034.SOURCE_ROW.2",
-      "kind": "unresolved_normative_requirement",
+      "kind": "external_context_constraint",
       "source_refs": [
         {
           "source_id": "SRC-PMM01-77",
@@ -1504,7 +1504,8 @@
         }
       ],
       "diagnostic": "CONTEXTUAL_OR_COMPOUND_REQUIREMENT",
-      "evaluation_status": "EXTERNAL_CONTEXT_REQUIRED"
+      "context_predicate": "history_msg034_sender_matches_msg013",
+      "source_message_code": "P.MM.01.MSG.013"
     },
     {
       "kind": "value_in_collection",
@@ -3112,7 +3113,7 @@
           {
             "target": "DrugApprovalApplicationDetails/CountryDrugRegistrationDetails/PackageFormDetails/PackageDetails/DrugDosageDetails/DrugSubstanceDetails/DrugSubstanceRoleCode",
             "allowed_values": [
-              "действующее вещество"
+              "01"
             ]
           }
         ]
@@ -3164,7 +3165,7 @@
           {
             "target": "DrugApprovalApplicationDetails/CountryDrugRegistrationDetails/PackageFormDetails/PackageDetails/DrugDosageDetails/DrugSubstanceDetails/DrugSubstanceRoleCode",
             "allowed_values": [
-              "действующее вещество"
+              "01"
             ]
           }
         ]
@@ -3216,7 +3217,7 @@
           {
             "target": "DrugApprovalApplicationDetails/CountryDrugRegistrationDetails/PackageFormDetails/PackageDetails/DrugDosageDetails/DrugSubstanceDetails/DrugSubstanceRoleCode",
             "allowed_values": [
-              "действующее вещество"
+              "01"
             ]
           }
         ]
@@ -3268,7 +3269,7 @@
           {
             "target": "DrugApprovalApplicationDetails/CountryDrugRegistrationDetails/PackageFormDetails/PackageDetails/DrugDosageDetails/DrugSubstanceDetails/DrugSubstanceRoleCode",
             "allowed_values": [
-              "реагент"
+              "03"
             ]
           }
         ]
@@ -3320,7 +3321,7 @@
           {
             "target": "DrugApprovalApplicationDetails/CountryDrugRegistrationDetails/PackageFormDetails/PackageDetails/DrugDosageDetails/DrugSubstanceDetails/DrugSubstanceRoleCode",
             "allowed_values": [
-              "реагент"
+              "03"
             ]
           }
         ]
@@ -3372,7 +3373,7 @@
           {
             "target": "DrugApprovalApplicationDetails/CountryDrugRegistrationDetails/PackageFormDetails/PackageDetails/DrugDosageDetails/DrugSubstanceDetails/DrugSubstanceRoleCode",
             "allowed_values": [
-              "реагент"
+              "03"
             ]
           }
         ]
@@ -3424,7 +3425,7 @@
           {
             "target": "DrugApprovalApplicationDetails/CountryDrugRegistrationDetails/PackageFormDetails/PackageDetails/DrugDosageDetails/DrugSubstanceDetails/DrugSubstanceRoleCode",
             "allowed_values": [
-              "вспомогательное вещество"
+              "02"
             ]
           }
         ]
@@ -3476,7 +3477,7 @@
           {
             "target": "DrugApprovalApplicationDetails/CountryDrugRegistrationDetails/PackageFormDetails/PackageDetails/DrugDosageDetails/DrugSubstanceDetails/DrugSubstanceRoleCode",
             "allowed_values": [
-              "вспомогательное вещество"
+              "02"
             ]
           }
         ]
@@ -3528,7 +3529,7 @@
           {
             "target": "DrugApprovalApplicationDetails/CountryDrugRegistrationDetails/PackageFormDetails/PackageDetails/DrugDosageDetails/DrugSubstanceDetails/DrugSubstanceRoleCode",
             "allowed_values": [
-              "вспомогательное вещество"
+              "02"
             ]
           }
         ]
@@ -6046,7 +6047,7 @@
     {
       "rule_id": "P.MM.01.MSG.034.SOURCE_ROW.68.DEFERRED",
       "source_row_id": "P.MM.01.MSG.034.SOURCE_ROW.68",
-      "kind": "unresolved_normative_requirement",
+      "kind": "external_context_constraint",
       "source_refs": [
         {
           "source_id": "SRC-PMM01-77",
@@ -6061,7 +6062,8 @@
         }
       ],
       "diagnostic": "AMBIGUOUS_OR_MISSING_QNAME_CONTEXT",
-      "evaluation_status": "EXTERNAL_CONTEXT_REQUIRED"
+      "context_predicate": "history_msg034_trade_names_match_msg033",
+      "source_message_code": "P.MM.01.MSG.033"
     },
     {
       "kind": "field_constraint",

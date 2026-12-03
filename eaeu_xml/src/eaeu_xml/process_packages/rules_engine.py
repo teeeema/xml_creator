@@ -44,14 +44,29 @@ class RuleContext:
 
 
 class StructuredRuleEvaluator:
-    def __init__(self, classifier_values=None, *, complex_paths=None):
+    def __init__(
+        self,
+        classifier_values=None,
+        *,
+        complex_paths=None,
+        optional_local_paths=(),
+        complete_local_document=False,
+        external_context=None,
+    ):
         self.classifier_values = classifier_values or {}
         self._complex_paths = None if complex_paths is None else frozenset(complex_paths)
+        self.optional_local_paths = frozenset(optional_local_paths)
+        self.complete_local_document = bool(complete_local_document)
+        self.external_context = external_context
 
     def evaluate_all(self, rules, values):
         return tuple(self.evaluate(rule, values) for rule in rules)
 
     def evaluate(self, rule, values):
+        kind = rule.get("kind")
+        if kind == "external_context_constraint":
+            return self._evaluate_external_context_constraint(rule, values)
+
         external_statuses = {
             "EXTERNAL_CONTEXT_REQUIRED": RuleStatus.NOT_EVALUATED_EXTERNAL_CONTEXT,
             "EXTERNAL_REFERENCE_REQUIRED": RuleStatus.NOT_EVALUATED_EXTERNAL_REFERENCE,
@@ -82,6 +97,17 @@ class StructuredRuleEvaluator:
                         rule,
                         RuleStatus.NOT_APPLICABLE,
                         "Conditional field constraint min_occurs not reached.",
+                    )
+                if (
+                    self.complete_local_document
+                    and ancestors
+                    and ancestors[-1] in self.optional_local_paths
+                    and (len(ancestors) == 1 or value_contexts(values, ancestors[:-1]))
+                ):
+                    return self.out(
+                        rule,
+                        RuleStatus.NOT_APPLICABLE,
+                        "Conditional field constraint optional parent is absent in complete document.",
                     )
                 return self.out(
                     rule,
@@ -448,7 +474,11 @@ class StructuredRuleEvaluator:
                     RuleStatus.FAIL,
                     f"DocUUId {actual_value} does not match expected UUIDv5 {expected}.",
                 )
-        return self.out(rule, RuleStatus.PASS, rule.get("diagnostic", "DocUUId matches normative UUIDv5."))
+        return self.out(
+            rule,
+            RuleStatus.PASS,
+            f"{rule.get('diagnostic', 'DocUUId matches UUIDv5')} (technical convention: lowercase SHA-1 hex; normative SHA-1 name representation unconfirmed).",
+        )
 
     def _field_condition_matches(self, condition, values, context):
         if "all_of" in condition:
@@ -489,6 +519,8 @@ class StructuredRuleEvaluator:
             if norm.strip() or norm in condition["allowed_values"]
         ]
         if not effective_items:
+            if self.complete_local_document and condition["target"] in self.optional_local_paths:
+                return False
             return None
         return any(norm in condition["allowed_values"] for norm in effective_items)
 
@@ -1021,6 +1053,224 @@ class StructuredRuleEvaluator:
             contained = left in right
             return contained if operator == "IN" else not contained
         raise ValueError(operator)
+
+    def _evaluate_external_context_constraint(self, rule, values):
+        ctx = self.external_context
+        if ctx is None:
+            return self.out(
+                rule,
+                RuleStatus.NOT_EVALUATED_EXTERNAL_CONTEXT,
+                rule.get("diagnostic", "External process context is required."),
+            )
+        predicate = rule.get("context_predicate")
+
+        def first_text(path):
+            items = [
+                str(v).strip()
+                for v in leaf_values(node_values(values, path))
+                if v is not None and str(v).strip()
+            ]
+            return items[0] if items else None
+
+        def all_texts(path):
+            return [
+                str(v).strip()
+                for v in leaf_values(node_values(values, path))
+                if v is not None and str(v).strip()
+            ]
+
+        if predicate == "msg009_query_result":
+            op = getattr(ctx, "operation", None)
+            reason = getattr(op, "query_failure_reason", None) if op else None
+            if not reason:
+                return self.out(rule, RuleStatus.NOT_EVALUATED_EXTERNAL_CONTEXT, "Operation query_failure_reason is required.")
+            expected_reason = rule.get("expected_reason")
+            if reason != expected_reason:
+                return self.out(rule, RuleStatus.NOT_APPLICABLE, f"Query failure reason is {reason}, not {expected_reason}.")
+            code = first_text("ProcessingResultV2Code")
+            desc = first_text("DescriptionText")
+            if code != rule.get("expected_code"):
+                return self.out(rule, RuleStatus.FAIL, f"ProcessingResultV2Code must be {rule.get('expected_code')!r}.")
+            expected_desc = rule.get("expected_description")
+            if expected_desc and desc != expected_desc:
+                return self.out(rule, RuleStatus.FAIL, f"DescriptionText must be {expected_desc!r}.")
+            return self.out(rule, RuleStatus.PASS, rule.get("diagnostic", "MSG.009 query result matches operation context."))
+
+        if predicate == "msg033_country_matches_reply_to":
+            header = getattr(ctx, "header", None)
+            sender = header.effective_sender_country() if header else None
+            if not sender:
+                return self.out(rule, RuleStatus.NOT_EVALUATED_EXTERNAL_CONTEXT, "wsa:ReplyTo / sender_country_code is required.")
+            country = first_text("DrugApprovalApplicationDetails/UnifiedCountryCode")
+            if country == sender:
+                return self.out(rule, RuleStatus.PASS, "UnifiedCountryCode matches wsa:ReplyTo sender country.")
+            return self.out(rule, RuleStatus.FAIL, f"UnifiedCountryCode {country!r} does not match sender country {sender!r}.")
+
+        if predicate in {"msg033_app_id_required_non_initial_role", "msg033_app_id_forbidden_initial_role"}:
+            header = getattr(ctx, "header", None)
+            sender = header.effective_sender_country() if header else None
+            if not sender:
+                return self.out(rule, RuleStatus.NOT_EVALUATED_EXTERNAL_CONTEXT, "Sender country context is required.")
+            role_code = rule.get("role_code")
+            country_contexts = value_contexts(values, ("DrugApprovalApplicationDetails", "DrugApprovalApplicationDetails/CountryDrugRegistrationDetails"))
+            role_countries = {
+                first_text("DrugApprovalApplicationDetails/CountryDrugRegistrationDetails/UnifiedCountryCode")
+                if not c else str(at_context(values, "DrugApprovalApplicationDetails/CountryDrugRegistrationDetails/UnifiedCountryCode", c) or "").strip()
+                for c in country_contexts
+                if str(at_context(values, "DrugApprovalApplicationDetails/CountryDrugRegistrationDetails/CountryKindCode", c) or "").strip() == role_code
+            }
+            role_countries.discard("")
+            app_status = first_text("DrugApprovalApplicationDetails/ApplicationStatusDetails/ApplicationStatusCode")
+            app_id = first_text("DrugApprovalApplicationDetails/ApplicationId")
+            doc_codes = set(all_texts("DrugApprovalApplicationDetails/RegistrationDossierDocDetails/DrugRegistrationDocCode"))
+
+            if predicate == "msg033_app_id_required_non_initial_role":
+                excluded_doc = rule.get("excluded_doc_code")
+                if app_status == "01" or sender in role_countries or (excluded_doc and excluded_doc in doc_codes):
+                    return self.out(rule, RuleStatus.NOT_APPLICABLE, "Non-initial ApplicationId requirement does not apply.")
+                if app_id:
+                    return self.out(rule, RuleStatus.PASS, "ApplicationId is filled.")
+                return self.out(rule, RuleStatus.FAIL, "ApplicationId is required in this state.")
+
+            op = getattr(ctx, "operation", None)
+            is_initial = getattr(op, "is_initial_application_submission", None) if op else None
+            if is_initial is None:
+                return self.out(rule, RuleStatus.NOT_EVALUATED_EXTERNAL_CONTEXT, "Operation is_initial_application_submission is required.")
+            required_doc = rule.get("required_doc_code")
+            if not is_initial:
+                return self.out(rule, RuleStatus.NOT_APPLICABLE, "Not an initial application submission.")
+            if required_doc and required_doc not in doc_codes:
+                return self.out(rule, RuleStatus.NOT_APPLICABLE, f"DocCode {required_doc} not present.")
+            if role_code == "01" and "01003" in doc_codes and sender not in role_countries:
+                return self.out(rule, RuleStatus.NOT_APPLICABLE, "Initial 01003 recognition-state branch applies instead.")
+            if app_id:
+                return self.out(rule, RuleStatus.FAIL, "ApplicationId must be omitted on initial submission.")
+            if app_status != "01" or sender not in role_countries:
+                return self.out(rule, RuleStatus.FAIL, "Initial submission must have ApplicationStatusCode='01' and matching sender country role.")
+            return self.out(rule, RuleStatus.PASS, "Initial submission ApplicationId rule satisfied.")
+
+        if predicate == "msg033_amendment_requires_active_registry_record":
+            doc_codes = set(all_texts("DrugApprovalApplicationDetails/RegistrationDossierDocDetails/DrugRegistrationDocCode"))
+            if not (doc_codes & {"01003", "01004"}):
+                return self.out(rule, RuleStatus.NOT_APPLICABLE, "Amendment/re-registration doc code not present.")
+            header = getattr(ctx, "header", None)
+            sender = header.effective_sender_country() if header else None
+            registry = getattr(ctx, "registry_provider", None)
+            if not sender or registry is None:
+                return self.out(rule, RuleStatus.NOT_EVALUATED_EXTERNAL_CONTEXT, "Registry provider and sender country are required.")
+            reg_id = first_text("DrugApprovalApplicationDetails/RegistrationNumberId")
+            if not reg_id:
+                return self.out(rule, RuleStatus.FAIL, "RegistrationNumberId is required for 01003/01004.")
+            record = registry.get_registration(reg_id)
+            if record is None or not record.is_active or record.country_code != sender:
+                return self.out(rule, RuleStatus.FAIL, f"Active registry record for {reg_id!r} and country {sender!r} not found.")
+            return self.out(rule, RuleStatus.PASS, "Active registry record verified.")
+
+        if predicate == "registry_absent_by_number_and_country":
+            registry = getattr(ctx, "registry_provider", None)
+            if registry is None:
+                return self.out(rule, RuleStatus.NOT_EVALUATED_EXTERNAL_CONTEXT, "UnifiedRegistryProvider is required.")
+            reg_id = first_text("DrugRegistrationDetails/RegistrationNumberId")
+            countries = all_texts("DrugRegistrationDetails/DrugCountryRegistrationDetails/UnifiedCountryCode")
+            if any(registry.has_registration(reg_id, c) for c in countries) if reg_id else False:
+                return self.out(rule, RuleStatus.FAIL, f"Registry already contains record for {reg_id!r}.")
+            return self.out(rule, RuleStatus.PASS, "No conflicting registry record.")
+
+        if predicate == "registry_absent_by_application_id":
+            registry = getattr(ctx, "registry_provider", None)
+            if registry is None:
+                return self.out(rule, RuleStatus.NOT_EVALUATED_EXTERNAL_CONTEXT, "UnifiedRegistryProvider is required.")
+            app_id = first_text("DrugApprovalApplicationDetails/ApplicationId")
+            if app_id and registry.has_application(app_id):
+                return self.out(rule, RuleStatus.FAIL, f"Unified database already contains ApplicationId {app_id!r}.")
+            return self.out(rule, RuleStatus.PASS, "ApplicationId not yet in unified database.")
+
+        if predicate == "registry_present_by_number":
+            registry = getattr(ctx, "registry_provider", None)
+            if registry is None:
+                return self.out(rule, RuleStatus.NOT_EVALUATED_EXTERNAL_CONTEXT, "UnifiedRegistryProvider is required.")
+            reg_id = first_text("RegistrationNumberId")
+            if not reg_id or not registry.has_registration(reg_id):
+                return self.out(rule, RuleStatus.FAIL, f"Registry record for {reg_id!r} not found.")
+            return self.out(rule, RuleStatus.PASS, "Registry record exists.")
+
+        if predicate == "registry_has_record_with_end_datetime":
+            registry = getattr(ctx, "registry_provider", None)
+            if registry is None:
+                return self.out(rule, RuleStatus.NOT_EVALUATED_EXTERNAL_CONTEXT, "UnifiedRegistryProvider is required.")
+            rec_id = first_text("DrugRegistrationDetails/RegistrationNumberId") or first_text("DrugApprovalApplicationDetails/ApplicationId")
+            if not registry.has_record_with_end_datetime(rec_id):
+                return self.out(rule, RuleStatus.FAIL, "Registry record with EndDateTime not found.")
+            return self.out(rule, RuleStatus.PASS, "Registry record with EndDateTime exists.")
+
+        if predicate == "msg014_prc023_status_06":
+            history = getattr(ctx, "history_provider", None)
+            header = getattr(ctx, "header", None)
+            sender = header.effective_sender_country() if header else None
+            if history is None or not sender:
+                return self.out(rule, RuleStatus.NOT_EVALUATED_EXTERNAL_CONTEXT, "ProcessHistoryProvider and sender country are required.")
+            app_id = first_text("ApplicationId")
+            matches = history.find_messages(
+                rule.get("history_message_code"),
+                application_id=app_id,
+                sender_country_code=sender,
+                procedure_code=rule.get("history_procedure_code"),
+                application_status_code=rule.get("expected_status_code", "06"),
+            )
+            if not app_id or not matches:
+                return self.out(rule, RuleStatus.FAIL, f"No prior status '06' message found for ApplicationId {app_id!r}.")
+            return self.out(rule, RuleStatus.PASS, "Prior status '06' message verified.")
+
+        if predicate == "msg014_unique_reg_number":
+            history = getattr(ctx, "history_provider", None)
+            if history is None:
+                return self.out(rule, RuleStatus.NOT_EVALUATED_EXTERNAL_CONTEXT, "ProcessHistoryProvider is required.")
+            app_id = first_text("ApplicationId")
+            reg_id = first_text("RegistrationNumberId")
+            numbers = history.get_registration_numbers_for_application(app_id) if app_id else ()
+            if len(numbers) != 1 or (reg_id and numbers[0] != reg_id):
+                return self.out(rule, RuleStatus.FAIL, f"ApplicationId {app_id!r} does not map to a unique RegistrationNumberId.")
+            return self.out(rule, RuleStatus.PASS, "Unique RegistrationNumberId verified.")
+
+        if predicate == "history_msg001_trade_name_matches_msg033":
+            history = getattr(ctx, "history_provider", None)
+            if history is None:
+                return self.out(rule, RuleStatus.NOT_EVALUATED_EXTERNAL_CONTEXT, "ProcessHistoryProvider is required.")
+            reg_id = first_text("DrugRegistrationDetails/RegistrationNumberId")
+            lookup_msg = history.find_messages(rule.get("lookup_message_code"), registration_number_id=reg_id) if reg_id else ()
+            app_id = lookup_msg[0].application_id if lookup_msg else None
+            source_msgs = history.find_messages(rule.get("source_message_code"), application_id=app_id) if app_id else ()
+            expected_names = {name for m in source_msgs for name in m.drug_trade_names}
+            actual_names = all_texts("DrugRegistrationDetails/DrugCountryRegistrationDetails/DrugTradeName")
+            if not expected_names or not actual_names or any(n not in expected_names for n in actual_names):
+                return self.out(rule, RuleStatus.FAIL, "DrugTradeName does not match prior application message.")
+            return self.out(rule, RuleStatus.PASS, "DrugTradeName matches prior application message.")
+
+        if predicate == "history_msg034_sender_matches_msg013":
+            history = getattr(ctx, "history_provider", None)
+            header = getattr(ctx, "header", None)
+            sender = header.effective_sender_country() if header else None
+            if history is None or not sender:
+                return self.out(rule, RuleStatus.NOT_EVALUATED_EXTERNAL_CONTEXT, "ProcessHistoryProvider and sender country are required.")
+            app_id = first_text("DrugApprovalApplicationDetails/ApplicationId")
+            source_msgs = history.find_messages(rule.get("source_message_code"), application_id=app_id) if app_id else ()
+            if not source_msgs or all(m.sender_country_code != sender for m in source_msgs):
+                return self.out(rule, RuleStatus.FAIL, f"Sender country {sender!r} does not match prior notice country for {app_id!r}.")
+            return self.out(rule, RuleStatus.PASS, "Sender country matches prior notice.")
+
+        if predicate == "history_msg034_trade_names_match_msg033":
+            history = getattr(ctx, "history_provider", None)
+            if history is None:
+                return self.out(rule, RuleStatus.NOT_EVALUATED_EXTERNAL_CONTEXT, "ProcessHistoryProvider is required.")
+            app_id = first_text("DrugApprovalApplicationDetails/ApplicationId")
+            source_msgs = history.find_messages(rule.get("source_message_code"), application_id=app_id) if app_id else ()
+            expected_names = {name for m in source_msgs for name in m.drug_trade_names}
+            actual_names = all_texts("DrugApprovalApplicationDetails/CountryDrugRegistrationDetails/DrugTradeName")
+            if not expected_names or not actual_names or any(n not in expected_names for n in actual_names):
+                return self.out(rule, RuleStatus.FAIL, "DrugTradeName does not match prior application message.")
+            return self.out(rule, RuleStatus.PASS, "DrugTradeName matches prior application message.")
+
+        return self.out(rule, RuleStatus.UNSUPPORTED_RULE, f"Unknown context_predicate: {predicate!r}")
 
     @staticmethod
     def out(rule, status, message):

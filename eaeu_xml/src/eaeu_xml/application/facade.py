@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import re
@@ -12,10 +13,11 @@ from eaeu_xml.application.drafts import DraftError, DraftLoadResult, DraftServic
 from eaeu_xml.application.conditions import ConditionalRuleCompiler, ConditionEvaluator
 from eaeu_xml.core.errors import BodyValidationError, ProcessPackageError, UnresolvedStructureVersionError
 from eaeu_xml.core.enums import MessageKind, SignalKind, TransactionPattern, TransactionState
+from eaeu_xml.core.namespaces import NamespaceRegistry
 from eaeu_xml.decision5.models import LogicalAddress, ProcedureId, ProcedureInstance, TransactionInstance
 from eaeu_xml.decision5.models.transaction import MessageRecord, TransactionDefinition as RuntimeTransactionDefinition, TransactionParameters
 from eaeu_xml.decision5.models.header import EndpointReference, RelatesTo, SoapHeader
-from eaeu_xml.process_packages import EaeuXmlEngine, GenerationMode
+from eaeu_xml.process_packages import EaeuXmlEngine, GenerationMode, ProcessPackageLoader, StructuredProcessBodyProvider
 from eaeu_xml.process_packages.input_policy import FieldInputPolicyResolver
 from eaeu_xml.process_packages.ui_input_policy import UiInputPolicyResolver
 from eaeu_xml.services.identifier_service import IdentifierService
@@ -33,7 +35,8 @@ from eaeu_xml.application.message_artifacts import PersistedMessageArtifact, Ses
 
 
 class EaeuXmlApplication:
-    def __init__(self, processes_root: Path, *, drafts_root: Path | None = None) -> None:
+    def __init__(self, processes_root: Path, *, drafts_root: Path | None = None,
+                 allow_unverified_catalog: bool = False) -> None:
         self.processes_root = processes_root
         self.discovery = ProcessDiscoveryService()
         self.test_data_generator = TestDataGenerator()
@@ -46,7 +49,10 @@ class EaeuXmlApplication:
         self.file_input_service = FileInputService()
         self._guide_service_instance = None
         self.drafts = DraftService(drafts_root)
-        self._processes = {item.process_code: item for item in self.discovery.discover_processes(processes_root)}
+        self._allow_unverified_catalog = allow_unverified_catalog
+        self._processes = {item.process_code: item for item in self.discovery.discover_processes(
+            processes_root, allow_unverified_catalog=allow_unverified_catalog,
+        )}
         self._engines = {}
 
     def list_processes(self):
@@ -94,7 +100,13 @@ class EaeuXmlApplication:
         if process_code not in self._processes:
             raise KeyError(f"Unknown process: {process_code}")
         if process_code not in self._engines:
-            self._engines[process_code] = EaeuXmlEngine.load_process(self._processes[process_code].path)
+            package = ProcessPackageLoader.load(
+                self._processes[process_code].path,
+                allow_unverified_catalog=self._allow_unverified_catalog,
+            )
+            self._engines[process_code] = EaeuXmlEngine(
+                package, body_provider=StructuredProcessBodyProvider(package),
+            )
         return self._engines[process_code]
 
     def save_draft(self, path: Path, *, process_code: str, transaction_code: str, message_code: str,
@@ -306,6 +318,18 @@ class EaeuXmlApplication:
         structure_id = structure_id or message.structure_id
         structure = self._structure_for_form(engine, message_code, structure_id)
         rules = engine.rules.get(message_code); usage = rules.field_usage if rules else {}; fixed = rules.fixed_values if rules else {}
+        classifier_rules = {}
+        if rules:
+            for rule in rules.structured_rules:
+                if rule.get("operation") != "CLASSIFIER" or not rule.get("classifier_ref") or not rule.get("target"):
+                    continue
+                target = rule["target"]
+                prefix = f"{structure.root_element}/" if structure.root_element else ""
+                if prefix and target.startswith(prefix):
+                    target = target[len(prefix):]
+                for field in structure.fields:
+                    if field.path in {target, rule["target"]}:
+                        classifier_rules.setdefault(field.path, set()).add(str(rule["classifier_ref"]))
         effective_policies = self._effective_message_field_policies(engine, message_code, structure_id)
         children = {}
         for field in structure.presentation_fields: children.setdefault(field.parent, []).append(field)
@@ -320,6 +344,15 @@ class EaeuXmlApplication:
             return name.strip(), qname
 
         def convert(field):
+            rule_classifier_refs = classifier_rules.get(field.path, set())
+            classifier_refs = set(rule_classifier_refs)
+            if field.classifier_ref:
+                classifier_refs.add(str(field.classifier_ref))
+            # Multiple different classifier rules for one field are ambiguous;
+            # preserve manual input and fail-closed validation instead of merging lists.
+            effective_classifier_ref = (
+                next(iter(classifier_refs)) if len(classifier_refs) == 1 else field.classifier_ref
+            )
             usage_policy = usage.get(field.path)
             message_policy = effective_policies.get(field.path) if effective_policies else None
             forbidden = (message_policy.policy == "FORBIDDEN" if message_policy else
@@ -342,10 +375,22 @@ class EaeuXmlApplication:
                 explicit=engine.package.input_policies.get((message_code, field.path)),
                 has_children=bool(children.get(field.field_id)),
             )
+            if rule_classifier_refs and resolved.input_policy == "UNRESOLVED_INPUT_POLICY":
+                resolved = replace(
+                    resolved, input_policy="CLASSIFIER", value_source="CLASSIFIER_DATASET",
+                    editable=not forbidden, visible=not forbidden,
+                    status="CONFIRMED", reason="Classifier is declared by a source-traced structured message rule.",
+                )
+            elif rule_classifier_refs and resolved.input_policy == "CLASSIFIER":
+                resolved = replace(resolved, editable=not forbidden, visible=not forbidden)
+            classifier_values = engine.package.classifier_values
+            classifier_dataset_available = (
+                len(classifier_refs) == 1 and effective_classifier_ref in classifier_values
+            )
             ui_resolved = self.ui_input_policy_resolver.resolve(
                 normative=resolved,
                 explicit=engine.package.ui_input_policies.get((message_code, field.path)),
-                forbidden=forbidden, classifier_dataset_available=engine.package.classifiers_available,
+                forbidden=forbidden, classifier_dataset_available=classifier_dataset_available,
             )
             explicit_ui = engine.package.ui_input_policies.get((message_code, field.path))
             capabilities = set(explicit_ui.capabilities if explicit_ui else ())
@@ -360,11 +405,17 @@ class EaeuXmlApplication:
             elif explicit_policy and explicit_policy.generated_value == "STRUCTURE_ID": automatic_value = structure_id
             effective_fixed = (message_policy.fixed_value if message_policy and message_policy.policy == "FIXED"
                                else fixed.get(field.path, automatic_value))
+            facet_values = field.facets.enum if field.facets else ()
+            effective_allowed_values = (
+                explicit_policy.allowed_values if explicit_policy and explicit_policy.allowed_values
+                else facet_values if facet_values
+                else tuple(sorted(classifier_values[effective_classifier_ref]))
+                if classifier_dataset_available else ()
+            )
             example_result = self.example_value_resolver.resolve(
                 datatype=field.datatype, description=field.description,
                 fixed_value=effective_fixed,
-                allowed_values=(explicit_policy.allowed_values if explicit_policy and explicit_policy.allowed_values
-                                else field.facets.enum if field.facets else ()),
+                allowed_values=effective_allowed_values,
                 existing_value=resolved.example_value,
                 classifier=resolved.input_policy == "CLASSIFIER",
                 pattern=field.facets.pattern if field.facets else None,
@@ -393,9 +444,8 @@ class EaeuXmlApplication:
             return FieldView(field.path, field.xml_name, caption,
                              field.description, field.kind, field.datatype, required, field.min_occurs, field.max_occurs,
                              field.kind == "ATTRIBUTE", field.max_occurs is None or (field.max_occurs or 0) > 1,
-                             allowed_values=(explicit_policy.allowed_values if explicit_policy and explicit_policy.allowed_values
-                                             else field.facets.enum if field.facets else ()),
-                             fixed_value=effective_fixed, classifier=field.classifier_ref,
+                               allowed_values=effective_allowed_values,
+                              fixed_value=effective_fixed, classifier=effective_classifier_ref,
                              editable=editable,
                              visibility="VISIBLE" if visible else "HIDDEN", validation_hints=hints,
                              status=field.status, source_refs=tuple(ref.source_id for ref in field.source_refs),
@@ -416,9 +466,11 @@ class EaeuXmlApplication:
                              show_timezone_picker=date_helpers_allowed and category == "DATETIME",
                              show_identifier_generator=show_identifier,
                              supports_file_picker=binary_file,
-                             assisted_input_kind=("FILE" if binary_file else "IDENTIFIER" if show_identifier else category if date_helpers_allowed else None),
-                             pattern=field.facets.pattern if field.facets else None,
-                             effective_message_policy=message_policy.policy if message_policy else None,
+                              assisted_input_kind=("FILE" if binary_file else "IDENTIFIER" if show_identifier else category if date_helpers_allowed else None),
+                              pattern=field.facets.pattern if field.facets else None,
+                              min_length=field.facets.min_length if field.facets else None,
+                              max_length=field.facets.max_length if field.facets else None,
+                              effective_message_policy=message_policy.policy if message_policy else None,
                              message_policy_condition=message_policy.condition if message_policy else None,
                              message_policy_external_dependency=message_policy.external_dependency if message_policy else None,
                              message_policy_req_ids=message_policy.affected_by_req if message_policy else (),
@@ -497,6 +549,7 @@ class EaeuXmlApplication:
             self.get_form(process_code, transaction_code, message_code),
             seed=seed,
             structured_rules=rules.structured_rules if rules else (),
+            classifier_values=engine.package.classifier_values,
         )
         for item in self.condition_evaluator.evaluate_all(self.get_conditional_rules(process_code,message_code),values):
             if ((item.rule.effect=="SHOW" and item.result.value=="FALSE") or
@@ -512,16 +565,25 @@ class EaeuXmlApplication:
             self.get_form(process_code, transaction_code, message_code),
             seed=seed, mode="required", existing_values=existing_values,
             structured_rules=rules.structured_rules if rules else (),
+            classifier_values=self._engine(process_code).package.classifier_values,
         )
         return self._sanitize_message_values(process_code, message_code, values)
 
     def validate(self, process_code: str, transaction_code: str, message_code: str,
-                 values: Mapping[str, object], *, mode: GenerationMode = GenerationMode.TEST) -> ValidationView:
+                 values: Mapping[str, object], *, mode: GenerationMode = GenerationMode.TEST,
+                 complete_local_document: bool = False,
+                 external_context: object | None = None) -> ValidationView:
         engine = self._engine(process_code)
         if isinstance(mode, str): mode = GenerationMode(mode)
         sanitized_values = self._sanitize_message_values(process_code, message_code, values)
         try:
-            result = engine.validate_body(message_code, sanitized_values, mode=mode)
+            result = engine.validate_body(
+                message_code,
+                sanitized_values,
+                mode=mode,
+                complete_local_document=complete_local_document,
+                external_context=external_context,
+            )
         except UnresolvedStructureVersionError as error:
             issue = IssueView(error.code, "", error.message, "ERROR", rule_id=error.rule_id)
             return ValidationView(False, (issue,), (), error.code)
@@ -560,6 +622,96 @@ class EaeuXmlApplication:
             return GenerationResult(False, None, "INITIAL_MESSAGE_REQUIRED",
                                     (IssueView("INITIAL_MESSAGE_REQUIRED", "", "Use session.generate_response for a response branch.", "ERROR"),))
         return session.generate_initial_message(values if values is not None else self.generate_test_data(process_code, transaction_code, message_code, seed=seed))
+
+    def import_body_xml(self, process_code: str, transaction_code: str, message_code: str,
+                        xml: str | bytes, *, validate: bool = True,
+                        external_context: object | None = None):
+        """Import a Body element (or SOAP Envelope) through the selected structure model.
+
+        This is a structural/component import, not official XSD or normative acceptance.
+        Exact QName/path mapping is delegated to the loaded StructureDefinition.
+        """
+        from eaeu_xml.process_packages.rules_engine import RuleStatus
+
+        engine = self._engine(process_code)
+        message = engine.get_message(message_code)
+        if message_code not in (engine.get_transaction(transaction_code).initiating_message,
+                                *engine.get_transaction(transaction_code).response_messages):
+            raise KeyError(f"Message {message_code} is not a branch of {transaction_code}")
+        structure = engine.get_structure(message_code, mode=GenerationMode.TEST)
+        try:
+            root = ET.fromstring(xml)
+        except (ET.ParseError, TypeError) as error:
+            raise BodyValidationError(code="XML_PARSE_ERROR", message="Некорректный XML.") from error
+        soap_body = f"{{{NamespaceRegistry.SOAP}}}Body"
+        if root.tag == f"{{{NamespaceRegistry.SOAP}}}Envelope":
+            body = root.find(soap_body)
+            if body is None or len(body) != 1:
+                raise BodyValidationError(code="SOAP_BODY_CONTENT_INVALID", message="SOAP Body должен содержать один корневой элемент.")
+            root = body[0]
+        provider = engine.body_provider
+        extractor = getattr(provider, "extract_values", None)
+        if extractor is None:
+            raise ProcessPackageError(code="BODY_IMPORT_NOT_SUPPORTED", message="Body provider не поддерживает XML import.")
+        values = extractor(structure, root)
+        values = self._sanitize_message_values(process_code, message_code, values)
+        validation = (
+            self.validate(
+                process_code,
+                transaction_code,
+                message_code,
+                values,
+                mode=GenerationMode.TEST,
+                complete_local_document=True,
+                external_context=external_context,
+            )
+            if validate
+            else None
+        )
+        body_result = (
+            provider.validate_body(
+                message,
+                structure,
+                values,
+                mode=GenerationMode.TEST,
+                complete_local_document=True,
+                external_context=external_context,
+            )
+            if validate
+            else None
+        )
+        return {"values": values, "validation": validation,
+                "component_validation_complete": bool(
+                    validation and validation.is_valid and body_result
+                    and all(getattr(item, "status", None) in {RuleStatus.PASS, RuleStatus.NOT_APPLICABLE}
+                            for item in body_result.rule_evaluations)
+                )}
+
+    def export_body_xml(self, process_code: str, transaction_code: str, message_code: str,
+                        values: Mapping[str, object], *, validate: bool = True,
+                        external_context: object | None = None) -> str:
+        """Serialize one modeled Body root for isolated editing/testing workflows."""
+        engine = self._engine(process_code)
+        message = engine.get_message(message_code)
+        if message_code not in (engine.get_transaction(transaction_code).initiating_message,
+                                *engine.get_transaction(transaction_code).response_messages):
+            raise KeyError(f"Message {message_code} is not a branch of {transaction_code}")
+        structure = engine.get_structure(message_code, mode=GenerationMode.TEST)
+        safe_values = self._sanitize_message_values(process_code, message_code, values)
+        if validate:
+            result = self.validate(
+                process_code,
+                transaction_code,
+                message_code,
+                safe_values,
+                mode=GenerationMode.TEST,
+                complete_local_document=True,
+                external_context=external_context,
+            )
+            if not result.is_valid:
+                raise BodyValidationError(code="BODY_VALIDATION_FAILED", message="Body не прошёл component validation.")
+        body = engine.build_body(message_code, safe_values, mode=GenerationMode.TEST)
+        return ET.tostring(body.serialize_xml_element(), encoding="unicode")
 
     def start_transaction(self, process_code: str, transaction_code: str, *, seed: int = 0):
         from eaeu_xml.application.session_restore import TransactionSessionLifecycleService

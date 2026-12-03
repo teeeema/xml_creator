@@ -83,7 +83,7 @@
     {
       "rule_id": "P.MM.01.MSG.002.SOURCE_ROW.1.DEFERRED",
       "source_row_id": "P.MM.01.MSG.002.SOURCE_ROW.1",
-      "kind": "unresolved_normative_requirement",
+      "kind": "external_context_constraint",
       "source_refs": [
         {
           "source_id": "SRC-PMM01-140",
@@ -98,7 +98,7 @@
         }
       ],
       "diagnostic": "AMBIGUOUS_OR_MISSING_QNAME_CONTEXT",
-      "evaluation_status": "EXTERNAL_CONTEXT_REQUIRED"
+      "context_predicate": "registry_has_record_with_end_datetime"
     },
     {
       "kind": "field_constraint",

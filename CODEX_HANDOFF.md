@@ -1,8 +1,31 @@
-# CODEX_HANDOFF — OP26 (`P.MM.01`) v1.3.0 Batch 5–15
+# CODEX_HANDOFF — OP26 (`P.MM.01`) v1.3.0 Batch 5–20
 
 - **Date**: 2026-12-03
 - **Branch**: `feature/op26-v1.3.0`
 - **Production default**: `P.MM.01` `1.1.0` (unchanged; `1.3.0` remains `DRAFT_NOT_READY`, `promotion_allowed=false`, inactive)
+
+## Summary of Batch 16–20
+
+- **Batch 16 (Eliminated all 36 `DrugSubstanceRoleName` `UNKNOWN`s)**:
+  - Fixed `P.MM.01_OP_26/versions/1.3.0/tools/rule_patterns.py` and `P.MM.01.MSG.001`/`002`/`034`/`035` so `DrugSubstanceRoleCode` in `any_of` checks `["01"]`, `["02"]`, `["03"]` (matching row 47/27) rather than Russian role names.
+  - Added generic `optional_local_paths` + `complete_local_document` support to `StructuredRuleEvaluator`, `BodyProvider`, `ProcessEngine`, and `EaeuXmlApplication` (`build_body`, `export_body_xml`, `import_body_xml` pass `complete_local_document=True`; incomplete/editing dicts keep `complete_local_document=False`), preserving 3-valued logic (`TRUE OR UNKNOWN = TRUE`, `FALSE OR UNKNOWN = UNKNOWN`, `FALSE AND UNKNOWN = FALSE`, `TRUE AND UNKNOWN = UNKNOWN`) while resolving absent optional local fields in completed XML documents to `False` (`NOT_APPLICABLE`).
+  - Reduced `NOT_EVALUATED_EXTERNAL_CONTEXT` from `74` to `38` (`PASS`: `911 -> 923`, `NOT_APPLICABLE`: `93 -> 117`, `FAIL=0`, `ERROR=0`).
+- **Batch 17 (Typed External Process Context & Context-Aware Mode)**:
+  - Added `eaeu_xml/src/eaeu_xml/process_packages/context.py` (`SoapHeaderContext`, `OperationContext`, `RegistryRecord`, `HistoricalMessageRecord`, `UnifiedRegistryProvider`, `ProcessHistoryProvider`, and explicit test-only `InMemoryTestRegistryProvider` / `InMemoryTestProcessHistoryProvider`).
+  - Wired `external_context` through `StructuredRuleEvaluator`, `BodyProvider`, `ProcessEngine`, `EaeuXmlApplication`, and `DevelopmentCatalogHarness.smoke_message` without hardcoding process IDs in `eaeu_xml`.
+  - Implemented 25 external-context predicates (`MSG.001` 1–2, `MSG.002` 1, `MSG.009` 1–6, `MSG.014` 3 & 5, `MSG.028` 6, `MSG.033` 1–4, 6, 8, `MSG.034` 1, 2, 68, `MSG.035` 1 & inh 2, 68, `MSG.036` 1). Standalone mode remains 100% fail-closed (`30/41`, `38` `EXTERNAL_CONTEXT`).
+  - Added separate context-aware smoke (`codex_reports/OP26_P_MM_01/V130_STAGE3/CONTEXT_AWARE_SMOKE_20261203.json`: `31/41` on default `smoke_message`, plus `MSG.009` and `MSG.033` verified with matched contextual values).
+- **Batch 18 (`DocUUId` Normative Clarification)**:
+  - Confirmed Decision No. 140/2025 Section 11 para [147] specifies ISO/IEC 9834-8 UUIDv5, nil UUID, and SHA-1 of the document file, without specifying SHA-1 name encoding (lowercase hex vs uppercase hex vs raw 20-byte digest) or nested XML canonicalization.
+  - Marked `lowercase_hex` as an explicit technical convention (`DOC_UUID_SHA1_NAME_REPRESENTATION_UNCONFIRMED`) in `doc_uuid.py` and `rules_engine.py` `PASS` diagnostics; 9 messages depend on this convention (`MSG.012`, `MSG.020`, `MSG.021`, `MSG.023`, `MSG.024`, `MSG.028`, `MSG.029`, `MSG.031`, `MSG.032`).
+- **Batch 19 (Classifiers, XSDs, and v1.1.0 Conflicts)**:
+  - Audited all 25 `SOURCE_BLOCKED` entries in `classifier_references.yaml` (22/47 `COMPLETE_OFFICIAL_SNAPSHOT`; none of the 25 have local official NSI codes/snapshots or executable bindings).
+  - Confirmed no import-closed v1.3.0 XSD bundle is locally available; fail-closed `xsd_evidence.py` preserved.
+  - Confirmed all 5 v1.1.0 normative conflicts (`NORMATIVE_CONFLICT-001..005` in `MSG.002`, `MSG.023`, `MSG.024`) remain genuine source conflicts and stay fail-closed (`25/28`).
+- **Batch 20 (Regression & Reconciliation)**:
+  - Confirmed `P.MM.01` has no standalone `v1.2.0` process edition (`v1.2.0` is only the captured healthcare XSD version in `V130_RSEDS_EVIDENCE_20261103`).
+  - Backend suite (`eaeu_xml/tests` excl. 4 Qt files): `1161 passed, 1324 subtests passed`.
+  - 4 Qt GUI test files in separate processes (`QT_QPA_PLATFORM=offscreen`): `25 passed` (`12 + 10 + 2 + 1`), zero `SIGABRT`.
 
 ## Summary of Batch 11–15
 

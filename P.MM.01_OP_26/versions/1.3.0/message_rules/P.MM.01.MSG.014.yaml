@@ -175,7 +175,7 @@
     {
       "rule_id": "P.MM.01.MSG.014.SOURCE_ROW.3.DEFERRED",
       "source_row_id": "P.MM.01.MSG.014.SOURCE_ROW.3",
-      "kind": "unresolved_normative_requirement",
+      "kind": "external_context_constraint",
       "source_refs": [
         {
           "source_id": "SRC-PMM01-140",
@@ -190,7 +190,10 @@
         }
       ],
       "diagnostic": "CONTEXTUAL_OR_COMPOUND_REQUIREMENT",
-      "evaluation_status": "EXTERNAL_CONTEXT_REQUIRED"
+      "context_predicate": "msg014_prc023_status_06",
+      "history_message_code": "P.MM.01.MSG.033",
+      "history_procedure_code": "P.MM.01.PRC.023",
+      "expected_status_code": "06"
     },
     {
       "kind": "field_constraint",
@@ -249,7 +252,7 @@
     {
       "rule_id": "P.MM.01.MSG.014.SOURCE_ROW.5.DEFERRED",
       "source_row_id": "P.MM.01.MSG.014.SOURCE_ROW.5",
-      "kind": "unresolved_normative_requirement",
+      "kind": "external_context_constraint",
       "source_refs": [
         {
           "source_id": "SRC-PMM01-77",
@@ -264,7 +267,7 @@
         }
       ],
       "diagnostic": "AMBIGUOUS_OR_MISSING_QNAME_CONTEXT",
-      "evaluation_status": "EXTERNAL_CONTEXT_REQUIRED"
+      "context_predicate": "msg014_unique_reg_number"
     }
   ]
 }

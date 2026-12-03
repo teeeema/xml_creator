@@ -1,5 +1,12 @@
 # Current state — 2026-12-03
 
+## 2026-12-03 — OP26 Batch 16–20 completion
+
+- **Batch 16**: Fixed `DrugSubstanceRoleCode` `any_of` values in `rule_patterns.py` and `MSG.001`/`002`/`034`/`035`, and added generic `optional_local_paths` + `complete_local_document` support in `StructuredRuleEvaluator` / `BodyProvider` / `facade.py`, eliminating all 36 `DrugSubstanceRoleName` `UNKNOWN`s while preserving 3-valued logic (`NOT_EVALUATED_EXTERNAL_CONTEXT`: `74 -> 38`, `PASS`: `911 -> 923`, `NOT_APPLICABLE`: `93 -> 117`, `FAIL=0`, `ERROR=0`).
+- **Batch 17**: Added typed `ExternalProcessContext`, `SoapHeaderContext`, `OperationContext`, `UnifiedRegistryProvider`, `ProcessHistoryProvider`, and test-only `InMemoryTestRegistryProvider` / `InMemoryTestProcessHistoryProvider` in `process_packages/context.py`, implementing 25 external-context predicates while keeping standalone mode fail-closed (`30/41`) and adding separate context-aware smoke (`CONTEXT_AWARE_SMOKE_20261203.json`).
+- **Batch 18**: Documented `DocUUId` lowercase SHA-1 hex as an explicit unconfirmed technical convention (`DOC_UUID_SHA1_NAME_REPRESENTATION_UNCONFIRMED`) in `doc_uuid.py` and `rules_engine.py`.
+- **Batch 19–20**: Confirmed 22/47 complete classifier snapshots, no import-closed v1.3.0 XSDs, 5 v1.1.0 normative conflicts preserved fail-closed (`25/28`), no artificial `v1.2.0` process edition, and full regression passing (`1161` backend + `25` Qt GUI in separate offscreen processes).
+
 ## 2026-12-03 — OP26 Batch 11–15 completion
 
 - **Batch 11**: Reconciled `CLASSIFIER` runtime rule uses (`108` Stage 3 baseline -> `150` -> `164` after `1066` integration) in `../codex_reports/OP26_P_MM_01/V130_STAGE3/CLASSIFIER_BINDING_CURRENT_20261203.csv` and `tests/test_op26_v130_classifier_runtime.py` (`182 passed`).

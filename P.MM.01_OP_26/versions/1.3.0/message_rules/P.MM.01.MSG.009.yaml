@@ -157,7 +157,7 @@
     {
       "rule_id": "P.MM.01.MSG.009.SOURCE_ROW.1.DEFERRED",
       "source_row_id": "P.MM.01.MSG.009.SOURCE_ROW.1",
-      "kind": "unresolved_normative_requirement",
+      "kind": "external_context_constraint",
       "source_refs": [
         {
           "source_id": "SRC-PMM01-140",
@@ -172,12 +172,14 @@
         }
       ],
       "diagnostic": "CONTEXTUAL_OR_COMPOUND_REQUIREMENT",
-      "evaluation_status": "EXTERNAL_CONTEXT_REQUIRED"
+      "context_predicate": "msg009_query_result",
+      "expected_reason": "NOT_FOUND",
+      "expected_code": "1"
     },
     {
       "rule_id": "P.MM.01.MSG.009.SOURCE_ROW.2.DEFERRED",
       "source_row_id": "P.MM.01.MSG.009.SOURCE_ROW.2",
-      "kind": "unresolved_normative_requirement",
+      "kind": "external_context_constraint",
       "source_refs": [
         {
           "source_id": "SRC-PMM01-140",
@@ -192,12 +194,15 @@
         }
       ],
       "diagnostic": "AMBIGUOUS_OR_MISSING_QNAME_CONTEXT",
-      "evaluation_status": "EXTERNAL_CONTEXT_REQUIRED"
+      "context_predicate": "msg009_query_result",
+      "expected_reason": "VOLUME_EXCEEDED",
+      "expected_code": "8",
+      "expected_description": "превышение запрошенными сведениями допустимого объема"
     },
     {
       "rule_id": "P.MM.01.MSG.009.SOURCE_ROW.3.DEFERRED",
       "source_row_id": "P.MM.01.MSG.009.SOURCE_ROW.3",
-      "kind": "unresolved_normative_requirement",
+      "kind": "external_context_constraint",
       "source_refs": [
         {
           "source_id": "SRC-PMM01-140",
@@ -212,12 +217,15 @@
         }
       ],
       "diagnostic": "AMBIGUOUS_OR_MISSING_QNAME_CONTEXT",
-      "evaluation_status": "EXTERNAL_CONTEXT_REQUIRED"
+      "context_predicate": "msg009_query_result",
+      "expected_reason": "ACCESS_DENIED",
+      "expected_code": "8",
+      "expected_description": "отсутствует право получения запрошенных сведений"
     },
     {
       "rule_id": "P.MM.01.MSG.009.SOURCE_ROW.4.DEFERRED",
       "source_row_id": "P.MM.01.MSG.009.SOURCE_ROW.4",
-      "kind": "unresolved_normative_requirement",
+      "kind": "external_context_constraint",
       "source_refs": [
         {
           "source_id": "SRC-PMM01-140",
@@ -232,12 +240,14 @@
         }
       ],
       "diagnostic": "CONTEXTUAL_OR_COMPOUND_REQUIREMENT",
-      "evaluation_status": "EXTERNAL_CONTEXT_REQUIRED"
+      "context_predicate": "msg009_query_result",
+      "expected_reason": "NOT_FOUND",
+      "expected_code": "1"
     },
     {
       "rule_id": "P.MM.01.MSG.009.SOURCE_ROW.5.DEFERRED",
       "source_row_id": "P.MM.01.MSG.009.SOURCE_ROW.5",
-      "kind": "unresolved_normative_requirement",
+      "kind": "external_context_constraint",
       "source_refs": [
         {
           "source_id": "SRC-PMM01-140",
@@ -252,12 +262,15 @@
         }
       ],
       "diagnostic": "AMBIGUOUS_OR_MISSING_QNAME_CONTEXT",
-      "evaluation_status": "EXTERNAL_CONTEXT_REQUIRED"
+      "context_predicate": "msg009_query_result",
+      "expected_reason": "VOLUME_EXCEEDED",
+      "expected_code": "8",
+      "expected_description": "превышение запрошенными сведениями допустимого объема"
     },
     {
       "rule_id": "P.MM.01.MSG.009.SOURCE_ROW.6.DEFERRED",
       "source_row_id": "P.MM.01.MSG.009.SOURCE_ROW.6",
-      "kind": "unresolved_normative_requirement",
+      "kind": "external_context_constraint",
       "source_refs": [
         {
           "source_id": "SRC-PMM01-140",
@@ -272,7 +285,10 @@
         }
       ],
       "diagnostic": "AMBIGUOUS_OR_MISSING_QNAME_CONTEXT",
-      "evaluation_status": "EXTERNAL_CONTEXT_REQUIRED"
+      "context_predicate": "msg009_query_result",
+      "expected_reason": "ACCESS_DENIED",
+      "expected_code": "8",
+      "expected_description": "отсутствует право получения запрошенных сведений"
     }
   ]
 }

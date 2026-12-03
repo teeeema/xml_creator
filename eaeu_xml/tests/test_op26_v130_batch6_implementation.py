@@ -337,8 +337,10 @@ def test_batch6_blocked_gaps_remain_deferred(v130_env, gap_id, msg_code, expecte
 
     rule = next((r for r in rules if r.get("rule_id") == expected_rule_id), None)
     assert rule is not None, f"Expected deferred rule {expected_rule_id} not found in {msg_code}"
-    assert rule.get("kind") == "unresolved_normative_requirement"
+    assert rule.get("kind") in {"unresolved_normative_requirement", "external_context_constraint"}
     assert rule.get("diagnostic") == expected_diagnostic
+    _, _, evaluator = v130_env
+    assert evaluator.evaluate(rule, {}).status == RuleStatus.NOT_EVALUATED_EXTERNAL_CONTEXT
 
 
 # ==============================================================================

@@ -680,6 +680,302 @@ class Op26V130DeferredBatchesTests(unittest.TestCase):
             }
             self.assertEqual(ev20_ind0["P.MM.01.MSG.020.SOURCE_ROW.9.A7722f638870d"], RuleStatus.NOT_EVALUATED_EXTERNAL_CONTEXT)
 
+    def test_batch16_drug_substance_role_matrix(self):
+        from pathlib import Path
+        from eaeu_xml.application import DevelopmentCatalogHarness
+
+        v130 = Path(__file__).resolve().parents[2] / "P.MM.01_OP_26" / "versions" / "1.3.0"
+        base_prefix = "DrugRegistrationDetails/DrugDetails/PackageFormDetails/PackageDetails/DrugDosageDetails/DrugSubstanceDetails"
+        parent_vals = {
+            "DrugRegistrationDetails": None,
+            "DrugRegistrationDetails/DrugDetails": None,
+            "DrugRegistrationDetails/DrugDetails/PackageFormDetails": None,
+            "DrugRegistrationDetails/DrugDetails/PackageFormDetails/PackageDetails": None,
+            "DrugRegistrationDetails/DrugDetails/PackageFormDetails/PackageDetails/DrugDosageDetails": None,
+            base_prefix: [None],
+        }
+        r48_req = "P.MM.01.MSG.001.SOURCE_ROW.48.Ab803e364499a"
+        r49_req = "P.MM.01.MSG.001.SOURCE_ROW.49.Addb1a274afc8"
+        r50_req = "P.MM.01.MSG.001.SOURCE_ROW.50.A399ab8f03296"
+
+        with DevelopmentCatalogHarness(v130) as harness:
+            engine = harness.application._engine(harness.process_code)
+
+            def eval_complete(extra):
+                vals = {**parent_vals, **extra}
+                return {
+                    ev.rule_id: ev.status
+                    for ev in engine.validate_body(
+                        "P.MM.01.MSG.001", vals, mode="TEST", complete_local_document=True
+                    ).rule_evaluations
+                }
+
+            def eval_incomplete(extra):
+                vals = {**parent_vals, **extra}
+                return {
+                    ev.rule_id: ev.status
+                    for ev in engine.validate_body(
+                        "P.MM.01.MSG.001", vals, mode="TEST", complete_local_document=False
+                    ).rule_evaluations
+                }
+
+            # 1. Only code '01' + ActiveSubstanceDetails (complete XML) -> r48 PASS, r49/r50 NOT_APPLICABLE
+            res_code_only = eval_complete({
+                f"{base_prefix}/DrugSubstanceRoleCode": ["01"],
+                f"{base_prefix}/ActiveSubstanceDetails": [None],
+                f"{base_prefix}/ActiveSubstanceDetails/ActiveSubstanceName": ["Substance A"],
+            })
+            self.assertEqual(res_code_only[r48_req], RuleStatus.PASS)
+            self.assertEqual(res_code_only[r49_req], RuleStatus.NOT_APPLICABLE)
+            self.assertEqual(res_code_only[r50_req], RuleStatus.NOT_APPLICABLE)
+
+            # 2. Only code '01' in incomplete model -> r48 PASS, r49/r50 EXTERNAL_CONTEXT (3-valued FALSE OR UNKNOWN)
+            res_inc = eval_incomplete({
+                f"{base_prefix}/DrugSubstanceRoleCode": ["01"],
+                f"{base_prefix}/ActiveSubstanceDetails": [None],
+                f"{base_prefix}/ActiveSubstanceDetails/ActiveSubstanceName": ["Substance A"],
+            })
+            self.assertEqual(res_inc[r48_req], RuleStatus.PASS)
+            self.assertEqual(res_inc[r49_req], RuleStatus.NOT_EVALUATED_EXTERNAL_CONTEXT)
+            self.assertEqual(res_inc[r50_req], RuleStatus.NOT_EVALUATED_EXTERNAL_CONTEXT)
+
+            # 3. Only name 'реагент' + ReagentName (complete XML) -> r49 PASS, r48/r50 NOT_APPLICABLE
+            res_name_only = eval_complete({
+                f"{base_prefix}/DrugSubstanceRoleName": ["реагент"],
+                f"{base_prefix}/ReagentName": ["Water"],
+            })
+            self.assertEqual(res_name_only[r49_req], RuleStatus.PASS)
+            self.assertEqual(res_name_only[r48_req], RuleStatus.NOT_APPLICABLE)
+            self.assertEqual(res_name_only[r50_req], RuleStatus.NOT_APPLICABLE)
+
+            # 4. Both compatible ('02' + 'вспомогательное вещество') -> r50 PASS
+            res_both = eval_complete({
+                f"{base_prefix}/DrugSubstanceRoleCode": ["02"],
+                f"{base_prefix}/DrugSubstanceRoleName": ["вспомогательное вещество"],
+                f"{base_prefix}/AuxiliarySubstanceDetails": [None],
+                f"{base_prefix}/AuxiliarySubstanceDetails/AuxiliarySubstanceName": ["Starch"],
+            })
+            self.assertEqual(res_both[r50_req], RuleStatus.PASS)
+            self.assertEqual(res_both[r48_req], RuleStatus.NOT_APPLICABLE)
+            self.assertEqual(res_both[r49_req], RuleStatus.NOT_APPLICABLE)
+
+            # 5. Incompatible code ('01') and name ('реагент') -> both r48 and r49 trigger -> FAIL
+            res_incompat = eval_complete({
+                f"{base_prefix}/DrugSubstanceRoleCode": ["01"],
+                f"{base_prefix}/DrugSubstanceRoleName": ["реагент"],
+                f"{base_prefix}/ActiveSubstanceDetails": [None],
+                f"{base_prefix}/ActiveSubstanceDetails/ActiveSubstanceName": ["Substance A"],
+            })
+            self.assertEqual(res_incompat[r48_req], RuleStatus.PASS)
+            self.assertEqual(res_incompat[r49_req], RuleStatus.FAIL)
+            self.assertEqual(res_incompat["P.MM.01.MSG.001.SOURCE_ROW.49.A908f81e96e97"], RuleStatus.FAIL)
+
+            # 6. Both absent in complete XML -> all 3 NOT_APPLICABLE
+            res_none = eval_complete({})
+            self.assertEqual(res_none[r48_req], RuleStatus.NOT_APPLICABLE)
+            self.assertEqual(res_none[r49_req], RuleStatus.NOT_APPLICABLE)
+            self.assertEqual(res_none[r50_req], RuleStatus.NOT_APPLICABLE)
+
+            # 7. Repeated groups with different roles ('01', '03', '02')
+            nested_multi = {
+                "DrugRegistrationDetails": {
+                    "DrugDetails": {
+                        "PackageFormDetails": {
+                            "PackageDetails": {
+                                "DrugDosageDetails": {
+                                    "DrugSubstanceDetails": [
+                                        {"DrugSubstanceRoleCode": "01", "ActiveSubstanceDetails": {"ActiveSubstanceName": "A"}},
+                                        {"DrugSubstanceRoleCode": "03", "ReagentName": "EtOH"},
+                                        {"DrugSubstanceRoleCode": "02", "AuxiliarySubstanceDetails": {"AuxiliarySubstanceName": "B"}},
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            res_nested = {
+                ev.rule_id: ev.status
+                for ev in engine.validate_body(
+                    "P.MM.01.MSG.001", nested_multi, mode="TEST", complete_local_document=True
+                ).rule_evaluations
+            }
+            self.assertEqual(res_nested[r48_req], RuleStatus.PASS)
+            self.assertEqual(res_nested[r49_req], RuleStatus.PASS)
+            self.assertEqual(res_nested[r50_req], RuleStatus.PASS)
+
+            # 8. Missing parent DrugSubstanceDetails: complete -> NOT_APPLICABLE, incomplete -> EXTERNAL_CONTEXT
+            no_parent = {k: v for k, v in parent_vals.items() if k != base_prefix}
+            res_no_parent_complete = {
+                ev.rule_id: ev.status
+                for ev in engine.validate_body(
+                    "P.MM.01.MSG.001", no_parent, mode="TEST", complete_local_document=True
+                ).rule_evaluations
+            }
+            self.assertEqual(res_no_parent_complete[r48_req], RuleStatus.NOT_APPLICABLE)
+            res_no_parent_inc = {
+                ev.rule_id: ev.status
+                for ev in engine.validate_body(
+                    "P.MM.01.MSG.001", no_parent, mode="TEST", complete_local_document=False
+                ).rule_evaluations
+            }
+            self.assertEqual(res_no_parent_inc[r48_req], RuleStatus.NOT_EVALUATED_EXTERNAL_CONTEXT)
+
+    def test_batch17_external_process_context_and_contextual_smoke(self):
+        from pathlib import Path
+        from eaeu_xml.application import DevelopmentCatalogHarness
+        from eaeu_xml.process_packages.context import (
+            ExternalProcessContext,
+            HistoricalMessageRecord,
+            InMemoryTestProcessHistoryProvider,
+            InMemoryTestRegistryProvider,
+            OperationContext,
+            RegistryRecord,
+            SoapHeaderContext,
+        )
+
+        v130 = Path(__file__).resolve().parents[2] / "P.MM.01_OP_26" / "versions" / "1.3.0"
+        with DevelopmentCatalogHarness(v130) as harness:
+            engine = harness.application._engine(harness.process_code)
+
+            # 1. Standalone (no external_context) stays fail-closed
+            standalone_33 = harness.smoke_message("P.MM.01.MSG.033")
+            self.assertFalse(standalone_33.roundtrip_verified)
+            self.assertEqual(standalone_33.blocker, "COMPONENT_VALIDATION_INCOMPLETE")
+
+            # 2. MSG.009 rules 1-6
+            for reason, code, desc, pass_rid in [
+                ("NOT_FOUND", "1", None, "P.MM.01.MSG.009.SOURCE_ROW.1.DEFERRED"),
+                ("VOLUME_EXCEEDED", "8", "превышение запрошенными сведениями допустимого объема", "P.MM.01.MSG.009.SOURCE_ROW.2.DEFERRED"),
+                ("ACCESS_DENIED", "8", "отсутствует право получения запрошенных сведений", "P.MM.01.MSG.009.SOURCE_ROW.3.DEFERRED"),
+            ]:
+                vals = {"ProcessingResultV2Code": code}
+                if desc:
+                    vals["DescriptionText"] = desc
+                ctx = ExternalProcessContext(operation=OperationContext(query_failure_reason=reason))
+                res = {
+                    ev.rule_id: ev.status
+                    for ev in engine.validate_body("P.MM.01.MSG.009", vals, mode="TEST", external_context=ctx).rule_evaluations
+                }
+                self.assertEqual(res[pass_rid], RuleStatus.PASS)
+                for other_rid in [
+                    "P.MM.01.MSG.009.SOURCE_ROW.1.DEFERRED",
+                    "P.MM.01.MSG.009.SOURCE_ROW.2.DEFERRED",
+                    "P.MM.01.MSG.009.SOURCE_ROW.3.DEFERRED",
+                ]:
+                    if other_rid != pass_rid:
+                        self.assertEqual(res[other_rid], RuleStatus.NOT_APPLICABLE)
+
+            # 3. MSG.014 rules 3 and 5
+            history_14 = InMemoryTestProcessHistoryProvider(
+                messages=[
+                    HistoricalMessageRecord(
+                        message_code="P.MM.01.MSG.033",
+                        procedure_code="P.MM.01.PRC.023",
+                        sender_country_code="RU",
+                        application_id="APP-14",
+                        application_status_code="06",
+                    ),
+                    HistoricalMessageRecord(
+                        message_code="P.MM.01.MSG.015",
+                        application_id="APP-14",
+                        registration_number_id="REG-14",
+                    ),
+                ]
+            )
+            ctx_14 = ExternalProcessContext(
+                header=SoapHeaderContext(reply_to="int://RU/CP/MM"),
+                history_provider=history_14,
+            )
+            res_14 = {
+                ev.rule_id: ev.status
+                for ev in engine.validate_body(
+                    "P.MM.01.MSG.014",
+                    {"ApplicationId": "APP-14", "RegistrationNumberId": "REG-14"},
+                    mode="TEST",
+                    external_context=ctx_14,
+                ).rule_evaluations
+            }
+            self.assertEqual(res_14["P.MM.01.MSG.014.SOURCE_ROW.3.DEFERRED"], RuleStatus.PASS)
+            self.assertEqual(res_14["P.MM.01.MSG.014.SOURCE_ROW.5.DEFERRED"], RuleStatus.PASS)
+
+            # 4. MSG.033 rules 1-4, 6, 8 + context-aware roundtrip
+            msg33_vals = harness.fill("P.MM.01.MSG.033")
+            msg33_country = msg33_vals.get("DrugApprovalApplicationDetails/UnifiedCountryCode", "RU")
+            msg33_reg_id = "010033"
+            registry = InMemoryTestRegistryProvider(
+                records=[
+                    RegistryRecord(
+                        registration_number_id=msg33_reg_id,
+                        country_code=msg33_country,
+                        is_active=True,
+                        end_date_time="2026-01-01T00:00:00Z",
+                    )
+                ]
+            )
+            ctx_33 = ExternalProcessContext(
+                header=SoapHeaderContext(reply_to=f"int://{msg33_country}/CP/MM"),
+                operation=OperationContext(is_initial_application_submission=False),
+                registry_provider=registry,
+            )
+            msg33_vals["DrugApprovalApplicationDetails/RegistrationNumberId"] = msg33_reg_id
+            msg33_vals["DrugApprovalApplicationDetails/ApplicationId"] = "APP-33"
+            msg33_vals["DrugApprovalApplicationDetails/ApplicationStatusDetails"] = None
+            msg33_vals["DrugApprovalApplicationDetails/ApplicationStatusDetails/ApplicationStatusCode"] = "02"
+            msg33_vals["DrugApprovalApplicationDetails/RegistrationDossierDocDetails/DrugRegistrationDocCode"] = ["01003"]
+            res_33 = {
+                ev.rule_id: ev.status
+                for ev in engine.validate_body(
+                    "P.MM.01.MSG.033", msg33_vals, mode="TEST", external_context=ctx_33
+                ).rule_evaluations
+            }
+            self.assertEqual(res_33["P.MM.01.MSG.033.SOURCE_ROW.6.DEFERRED"], RuleStatus.PASS)
+            self.assertEqual(res_33["P.MM.01.MSG.033.SOURCE_ROW.8.DEFERRED"], RuleStatus.PASS)
+
+            # Context-aware roundtrip on MSG.009, MSG.014, MSG.036
+            ctx_smoke = ExternalProcessContext(
+                header=SoapHeaderContext(reply_to="int://RU/CP/MM"),
+                operation=OperationContext(query_failure_reason="NOT_FOUND", is_initial_application_submission=False),
+                registry_provider=InMemoryTestRegistryProvider(
+                    records=[RegistryRecord(registration_number_id="TEST", application_id="TEST", country_code="RU", end_date_time="2026-01-01T00:00:00Z")]
+                ),
+                history_provider=InMemoryTestProcessHistoryProvider(
+                    messages=[
+                        HistoricalMessageRecord(
+                            message_code="P.MM.01.MSG.033",
+                            procedure_code="P.MM.01.PRC.023",
+                            sender_country_code="RU",
+                            application_id="TEST",
+                            application_status_code="06",
+                            drug_trade_names=("TEST",),
+                        ),
+                        HistoricalMessageRecord(
+                            message_code="P.MM.01.MSG.015",
+                            application_id="TEST",
+                            registration_number_id="TEST",
+                        ),
+                        HistoricalMessageRecord(
+                            message_code="P.MM.01.MSG.013",
+                            sender_country_code="RU",
+                            application_id="TEST",
+                        ),
+                    ]
+                ),
+            )
+            for msg_code in ("P.MM.01.MSG.014", "P.MM.01.MSG.036"):
+                s_ctx = harness.smoke_message(msg_code, external_context=ctx_smoke)
+                self.assertTrue(s_ctx.roundtrip_verified, f"{msg_code} failed context-aware roundtrip: {s_ctx.blocker}")
+
+            # Context-aware Body export -> import -> component_validation_complete for MSG.009 & MSG.033
+            m9_vals = {**harness.fill("P.MM.01.MSG.009"), "ProcessingResultV2Code": "1"}
+            m9_xml = harness.export_body("P.MM.01.MSG.009", m9_vals, external_context=ctx_smoke)
+            m9_imp = harness.import_body("P.MM.01.MSG.009", m9_xml, external_context=ctx_smoke)
+            self.assertTrue(m9_imp["component_validation_complete"])
+
+            m33_xml = harness.export_body("P.MM.01.MSG.033", msg33_vals, external_context=ctx_33)
+            m33_imp = harness.import_body("P.MM.01.MSG.033", m33_xml, external_context=ctx_33)
+            self.assertTrue(m33_imp["component_validation_complete"])
+
 
 if __name__ == "__main__":
     unittest.main()

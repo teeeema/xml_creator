@@ -1847,7 +1847,7 @@
     {
       "rule_id": "P.MM.01.MSG.001.SOURCE_ROW.1.DEFERRED",
       "source_row_id": "P.MM.01.MSG.001.SOURCE_ROW.1",
-      "kind": "unresolved_normative_requirement",
+      "kind": "external_context_constraint",
       "source_refs": [
         {
           "source_id": "SRC-PMM01-140",
@@ -1862,12 +1862,12 @@
         }
       ],
       "diagnostic": "AMBIGUOUS_OR_MISSING_QNAME_CONTEXT",
-      "evaluation_status": "EXTERNAL_CONTEXT_REQUIRED"
+      "context_predicate": "registry_absent_by_number_and_country"
     },
     {
       "rule_id": "P.MM.01.MSG.001.SOURCE_ROW.2.DEFERRED",
       "source_row_id": "P.MM.01.MSG.001.SOURCE_ROW.2",
-      "kind": "unresolved_normative_requirement",
+      "kind": "external_context_constraint",
       "source_refs": [
         {
           "source_id": "SRC-PMM01-77",
@@ -1882,7 +1882,9 @@
         }
       ],
       "diagnostic": "AMBIGUOUS_OR_MISSING_QNAME_CONTEXT",
-      "evaluation_status": "EXTERNAL_CONTEXT_REQUIRED"
+      "context_predicate": "history_msg001_trade_name_matches_msg033",
+      "lookup_message_code": "P.MM.01.MSG.015",
+      "source_message_code": "P.MM.01.MSG.033"
     },
     {
       "kind": "field_constraint",
@@ -4296,7 +4298,7 @@
           {
             "target": "DrugRegistrationDetails/DrugDetails/PackageFormDetails/PackageDetails/DrugDosageDetails/DrugSubstanceDetails/DrugSubstanceRoleCode",
             "allowed_values": [
-              "действующее вещество"
+              "01"
             ]
           }
         ]
@@ -4348,7 +4350,7 @@
           {
             "target": "DrugRegistrationDetails/DrugDetails/PackageFormDetails/PackageDetails/DrugDosageDetails/DrugSubstanceDetails/DrugSubstanceRoleCode",
             "allowed_values": [
-              "действующее вещество"
+              "01"
             ]
           }
         ]
@@ -4400,7 +4402,7 @@
           {
             "target": "DrugRegistrationDetails/DrugDetails/PackageFormDetails/PackageDetails/DrugDosageDetails/DrugSubstanceDetails/DrugSubstanceRoleCode",
             "allowed_values": [
-              "действующее вещество"
+              "01"
             ]
           }
         ]
@@ -4452,7 +4454,7 @@
           {
             "target": "DrugRegistrationDetails/DrugDetails/PackageFormDetails/PackageDetails/DrugDosageDetails/DrugSubstanceDetails/DrugSubstanceRoleCode",
             "allowed_values": [
-              "реагент"
+              "03"
             ]
           }
         ]
@@ -4504,7 +4506,7 @@
           {
             "target": "DrugRegistrationDetails/DrugDetails/PackageFormDetails/PackageDetails/DrugDosageDetails/DrugSubstanceDetails/DrugSubstanceRoleCode",
             "allowed_values": [
-              "реагент"
+              "03"
             ]
           }
         ]
@@ -4556,7 +4558,7 @@
           {
             "target": "DrugRegistrationDetails/DrugDetails/PackageFormDetails/PackageDetails/DrugDosageDetails/DrugSubstanceDetails/DrugSubstanceRoleCode",
             "allowed_values": [
-              "реагент"
+              "03"
             ]
           }
         ]
@@ -4608,7 +4610,7 @@
           {
             "target": "DrugRegistrationDetails/DrugDetails/PackageFormDetails/PackageDetails/DrugDosageDetails/DrugSubstanceDetails/DrugSubstanceRoleCode",
             "allowed_values": [
-              "вспомогательное вещество"
+              "02"
             ]
           }
         ]
@@ -4660,7 +4662,7 @@
           {
             "target": "DrugRegistrationDetails/DrugDetails/PackageFormDetails/PackageDetails/DrugDosageDetails/DrugSubstanceDetails/DrugSubstanceRoleCode",
             "allowed_values": [
-              "вспомогательное вещество"
+              "02"
             ]
           }
         ]
@@ -4712,7 +4714,7 @@
           {
             "target": "DrugRegistrationDetails/DrugDetails/PackageFormDetails/PackageDetails/DrugDosageDetails/DrugSubstanceDetails/DrugSubstanceRoleCode",
             "allowed_values": [
-              "вспомогательное вещество"
+              "02"
             ]
           }
         ]

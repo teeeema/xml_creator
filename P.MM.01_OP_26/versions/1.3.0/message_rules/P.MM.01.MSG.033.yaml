@@ -713,7 +713,7 @@
     {
       "rule_id": "P.MM.01.MSG.033.SOURCE_ROW.1.DEFERRED",
       "source_row_id": "P.MM.01.MSG.033.SOURCE_ROW.1",
-      "kind": "unresolved_normative_requirement",
+      "kind": "external_context_constraint",
       "source_refs": [
         {
           "source_id": "SRC-PMM01-77",
@@ -728,12 +728,13 @@
         }
       ],
       "diagnostic": "AMBIGUOUS_OR_MISSING_QNAME_CONTEXT",
-      "evaluation_status": "EXTERNAL_CONTEXT_REQUIRED"
+      "context_predicate": "msg033_app_id_required_non_initial_role",
+      "role_code": "01"
     },
     {
       "rule_id": "P.MM.01.MSG.033.SOURCE_ROW.2.DEFERRED",
       "source_row_id": "P.MM.01.MSG.033.SOURCE_ROW.2",
-      "kind": "unresolved_normative_requirement",
+      "kind": "external_context_constraint",
       "source_refs": [
         {
           "source_id": "SRC-PMM01-77",
@@ -748,12 +749,14 @@
         }
       ],
       "diagnostic": "AMBIGUOUS_OR_MISSING_QNAME_CONTEXT",
-      "evaluation_status": "EXTERNAL_CONTEXT_REQUIRED"
+      "context_predicate": "msg033_app_id_required_non_initial_role",
+      "role_code": "02",
+      "excluded_doc_code": "01003"
     },
     {
       "rule_id": "P.MM.01.MSG.033.SOURCE_ROW.3.DEFERRED",
       "source_row_id": "P.MM.01.MSG.033.SOURCE_ROW.3",
-      "kind": "unresolved_normative_requirement",
+      "kind": "external_context_constraint",
       "source_refs": [
         {
           "source_id": "SRC-PMM01-77",
@@ -768,12 +771,13 @@
         }
       ],
       "diagnostic": "AMBIGUOUS_OR_MISSING_QNAME_CONTEXT",
-      "evaluation_status": "EXTERNAL_CONTEXT_REQUIRED"
+      "context_predicate": "msg033_app_id_forbidden_initial_role",
+      "role_code": "01"
     },
     {
       "rule_id": "P.MM.01.MSG.033.SOURCE_ROW.4.DEFERRED",
       "source_row_id": "P.MM.01.MSG.033.SOURCE_ROW.4",
-      "kind": "unresolved_normative_requirement",
+      "kind": "external_context_constraint",
       "source_refs": [
         {
           "source_id": "SRC-PMM01-77",
@@ -788,7 +792,9 @@
         }
       ],
       "diagnostic": "AMBIGUOUS_OR_MISSING_QNAME_CONTEXT",
-      "evaluation_status": "EXTERNAL_CONTEXT_REQUIRED"
+      "context_predicate": "msg033_app_id_forbidden_initial_role",
+      "role_code": "02",
+      "required_doc_code": "01003"
     },
     {
       "kind": "field_constraint",
@@ -820,7 +826,7 @@
     {
       "rule_id": "P.MM.01.MSG.033.SOURCE_ROW.6.DEFERRED",
       "source_row_id": "P.MM.01.MSG.033.SOURCE_ROW.6",
-      "kind": "unresolved_normative_requirement",
+      "kind": "external_context_constraint",
       "source_refs": [
         {
           "source_id": "SRC-PMM01-77",
@@ -835,7 +841,7 @@
         }
       ],
       "diagnostic": "AMBIGUOUS_OR_MISSING_QNAME_CONTEXT",
-      "evaluation_status": "EXTERNAL_CONTEXT_REQUIRED"
+      "context_predicate": "msg033_country_matches_reply_to"
     },
     {
       "kind": "field_constraint",
@@ -907,7 +913,7 @@
     {
       "rule_id": "P.MM.01.MSG.033.SOURCE_ROW.8.DEFERRED",
       "source_row_id": "P.MM.01.MSG.033.SOURCE_ROW.8",
-      "kind": "unresolved_normative_requirement",
+      "kind": "external_context_constraint",
       "source_refs": [
         {
           "source_id": "SRC-PMM01-77",
@@ -922,7 +928,7 @@
         }
       ],
       "diagnostic": "EXTERNAL_REGISTRY_RECORD_AND_SENDER_COUNTRY_REQUIRED",
-      "evaluation_status": "EXTERNAL_CONTEXT_REQUIRED"
+      "context_predicate": "msg033_amendment_requires_active_registry_record"
     },
     {
       "kind": "field_constraint",

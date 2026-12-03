@@ -75,17 +75,41 @@ class EaeuXmlEngine:
             message_code=message_code,
         )
 
-    def validate_body(self, message_code: str, values: dict, *, mode: GenerationMode = GenerationMode.STRICT):
+    def validate_body(
+        self,
+        message_code: str,
+        values: dict,
+        *,
+        mode: GenerationMode = GenerationMode.STRICT,
+        complete_local_document: bool = False,
+        external_context: object | None = None,
+    ):
         require_package_ready(self.package)
         message = self.get_message(message_code)
         structure = self.get_structure(message_code,mode=mode)
         validator = getattr(self.body_provider, "validate_body", None)
         if validator is None:
             raise ProcessDefinitionNotFoundError(code="BODY_VALIDATION_NOT_SUPPORTED", message="Body provider не поддерживает validation.")
-        return validator(message, structure, values, mode=mode)
+        kwargs = {}
+        if complete_local_document:
+            kwargs["complete_local_document"] = True
+        if external_context is not None:
+            kwargs["external_context"] = external_context
+        return validator(message, structure, values, mode=mode, **kwargs)
 
-    def build_body(self, message_code: str, values: dict, *, mode: GenerationMode = GenerationMode.STRICT):
+    def build_body(
+        self,
+        message_code: str,
+        values: dict,
+        *,
+        mode: GenerationMode = GenerationMode.STRICT,
+        external_context: object | None = None,
+    ):
         require_package_ready(self.package)
         message = self.get_message(message_code)
         structure = self.get_structure(message_code,mode=mode)
+        if external_context is not None:
+            return self.body_provider.build_body(
+                message, structure, values, mode=mode, external_context=external_context
+            )
         return self.body_provider.build_body(message, structure, values, mode=mode)
