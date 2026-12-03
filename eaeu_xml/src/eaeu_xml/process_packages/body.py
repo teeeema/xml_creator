@@ -193,6 +193,7 @@ class StructuredProcessBodyProvider:
                 optional_local_paths=optional_local_paths,
                 complete_local_document=complete_local_document,
                 external_context=external_context,
+                strict_normative_mode=(mode == GenerationMode.STRICT),
             ).evaluate_all(rules.structured_rules, values)
             for evaluation in rule_evaluations:
                 if evaluation.status is RuleStatus.FAIL:

@@ -6,6 +6,7 @@ from decimal import Decimal, InvalidOperation
 from enum import Enum
 from typing import Any, Mapping
 from eaeu_xml.process_packages.doc_uuid import (
+    DOC_UUID_NORMATIVE_BLOCKER,
     compute_doc_uuid_from_base64,
     compute_doc_uuid_from_xml,
     is_matching_doc_uuid,
@@ -34,6 +35,7 @@ class RuleEvaluation:
     status: RuleStatus
     message: str
     source_refs: tuple[Mapping[str, Any], ...] = ()
+    normative_uncertainty: str | None = None
 
 
 @dataclass(frozen=True)
@@ -52,12 +54,14 @@ class StructuredRuleEvaluator:
         optional_local_paths=(),
         complete_local_document=False,
         external_context=None,
+        strict_normative_mode=False,
     ):
         self.classifier_values = classifier_values or {}
         self._complex_paths = None if complex_paths is None else frozenset(complex_paths)
         self.optional_local_paths = frozenset(optional_local_paths)
         self.complete_local_document = bool(complete_local_document)
         self.external_context = external_context
+        self.strict_normative_mode = bool(strict_normative_mode)
 
     def evaluate_all(self, rules, values):
         return tuple(self.evaluate(rule, values) for rule in rules)
@@ -404,8 +408,13 @@ class StructuredRuleEvaluator:
         return self.out(rule, RuleStatus.UNSUPPORTED_RULE, "Unsupported structured rule.")
 
     def _evaluate_value_in_collection(self, rule, values):
-        target_val = self._target_value(rule["target"], None, values)
-        if target_val is None or (isinstance(target_val, str) and not target_val.strip()):
+        raw_target = self._target_value(rule["target"], None, values)
+        target_vals = [
+            str(v).strip()
+            for v in leaf_values(raw_target)
+            if v is not None and str(v).strip()
+        ]
+        if not target_vals:
             return self.out(
                 rule,
                 RuleStatus.NOT_EVALUATED_EXTERNAL_CONTEXT,
@@ -414,15 +423,24 @@ class StructuredRuleEvaluator:
         items = self._select_contexts({"collection": rule["collection"]}, values, apply_where=False)
         field_name = rule["collection_field"]
         candidates = {
-            str(self._context_field_value(field_name, item)).strip()
+            str(v).strip()
             for item in items
-            if self._context_field_value(field_name, item) is not None
+            for v in leaf_values(self._context_field_value(field_name, item))
+            if v is not None and str(v).strip()
         }
-        if str(target_val).strip() in candidates:
+        if all(tv in candidates for tv in target_vals):
             return self.out(rule, RuleStatus.PASS, rule.get("diagnostic", "Value matches collection member."))
         return self.out(rule, RuleStatus.FAIL, rule.get("diagnostic", "Value does not match any collection member."))
 
     def _evaluate_doc_uuid_v5(self, rule, values):
+        if self.strict_normative_mode:
+            return RuleEvaluation(
+                rule_id=rule.get("rule_id"),
+                status=RuleStatus.NOT_EVALUATED_EXTERNAL_REFERENCE,
+                message=f"{DOC_UUID_NORMATIVE_BLOCKER}: Normative SHA-1 name representation for DocUUId is unconfirmed.",
+                source_refs=tuple(rule.get("source_refs") or ()),
+                normative_uncertainty=DOC_UUID_NORMATIVE_BLOCKER,
+            )
         contexts = value_contexts(values, rule.get("ancestors", ()))
         if not contexts:
             return self.out(
@@ -474,10 +492,12 @@ class StructuredRuleEvaluator:
                     RuleStatus.FAIL,
                     f"DocUUId {actual_value} does not match expected UUIDv5 {expected}.",
                 )
-        return self.out(
-            rule,
-            RuleStatus.PASS,
-            f"{rule.get('diagnostic', 'DocUUId matches UUIDv5')} (technical convention: lowercase SHA-1 hex; normative SHA-1 name representation unconfirmed).",
+        return RuleEvaluation(
+            rule_id=rule.get("rule_id"),
+            status=RuleStatus.PASS,
+            message=f"{rule.get('diagnostic', 'DocUUId matches UUIDv5')} (technical convention: lowercase SHA-1 hex; normative SHA-1 name representation unconfirmed).",
+            source_refs=tuple(rule.get("source_refs") or ()),
+            normative_uncertainty=DOC_UUID_NORMATIVE_BLOCKER,
         )
 
     def _field_condition_matches(self, condition, values, context):
@@ -1055,6 +1075,16 @@ class StructuredRuleEvaluator:
         raise ValueError(operator)
 
     def _evaluate_external_context_constraint(self, rule, values):
+        try:
+            return self._evaluate_external_context_constraint_inner(rule, values)
+        except Exception as exc:
+            return self.out(
+                rule,
+                RuleStatus.NOT_EVALUATED_EXTERNAL_CONTEXT,
+                f"External provider unavailable: {exc}",
+            )
+
+    def _evaluate_external_context_constraint_inner(self, rule, values):
         ctx = self.external_context
         if ctx is None:
             return self.out(

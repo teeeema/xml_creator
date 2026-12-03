@@ -10,6 +10,7 @@ import pytest
 
 from eaeu_xml.application import DevelopmentCatalogHarness
 from eaeu_xml.process_packages.doc_uuid import (
+    DOC_UUID_NORMATIVE_BLOCKER,
     NIL_UUID,
     compute_doc_uuid_from_base64,
     compute_doc_uuid_from_bytes,
@@ -147,3 +148,26 @@ def test_doc_uuid_survives_xml_import_export_roundtrip():
         imported = harness.import_body(message, xml)
         assert imported["values"]["RegistrationDossierDocDetails/DocUUId"] in (KAT_HELLO, [KAT_HELLO])
         assert imported["validation"].is_valid
+
+
+def test_doc_uuid_strict_normative_mode_fails_closed_and_test_mode_records_uncertainty():
+    rule = {
+        "kind": "doc_uuid_v5",
+        "rule_id": "test-doc-uuid-uncertainty",
+        "target": "RegistrationDossierDocDetails/DocUUId",
+        "ancestors": ["RegistrationDossierDocDetails"],
+        "binary_source": "RegistrationDossierDocDetails/DocCopyBinaryText",
+        "xml_sources": ["RegistrationDossierDocDetails/AnyDetails"],
+    }
+    values = {
+        "RegistrationDossierDocDetails": "",
+        "RegistrationDossierDocDetails/DocUUId": KAT_HELLO,
+        "RegistrationDossierDocDetails/DocCopyBinaryText": base64.b64encode(b"hello").decode("ascii"),
+    }
+    strict_eval = StructuredRuleEvaluator({}, strict_normative_mode=True).evaluate(rule, values)
+    assert strict_eval.status is RuleStatus.NOT_EVALUATED_EXTERNAL_REFERENCE
+    assert strict_eval.normative_uncertainty == DOC_UUID_NORMATIVE_BLOCKER
+
+    test_eval = StructuredRuleEvaluator({}, strict_normative_mode=False).evaluate(rule, values)
+    assert test_eval.status is RuleStatus.PASS
+    assert test_eval.normative_uncertainty == DOC_UUID_NORMATIVE_BLOCKER

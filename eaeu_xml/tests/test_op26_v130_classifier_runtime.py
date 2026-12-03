@@ -228,7 +228,7 @@ def test_classifier_binding_audit_matrix_is_reconciled_with_runtime_rules_and_sn
     added_rules = [(msg_id, rule) for msg_id, rule in runtime_classifier_rules if rule["rule_id"] not in baseline_ids]
     direct_added = [(msg_id, rule) for msg_id, rule in added_rules if ".INHERITED." not in rule["rule_id"]]
     inherited_added = [(msg_id, rule) for msg_id, rule in added_rules if ".INHERITED." in rule["rule_id"]]
-    assert {str(rule.get("classifier_ref")) for _msg_id, rule in direct_added} <= {"1041", "1066"}
+    assert {str(rule.get("classifier_ref")) for _msg_id, rule in direct_added} <= {"1041", "1066", "2040", "2058"}
     assert {msg_id for msg_id, _rule in inherited_added} <= {"P.MM.01.MSG.002", "P.MM.01.MSG.035"}
     assert len(runtime_classifier_rules) == len(baseline_evidence) + len(direct_added) + len(inherited_added)
 

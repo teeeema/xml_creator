@@ -1,5 +1,13 @@
 # Current state — 2026-12-03
 
+## 2026-12-03 — OP26 Batch 21–25 completion
+
+- **Batch 21**: Added coherent 10-step transaction scenarios across all 28 confirmed transactions (all 41 messages) and exhaustive 25-predicate matrix tests in `tests/test_op26_v130_context_scenarios.py`, plus `CONTEXT_FAILURE_ANALYSIS_20261203.md`.
+- **Batch 22**: Bound `P.MM.01.MSG.028.SOURCE_ROW.7` (`2058`) and `SOURCE_ROW.8` (`2040`) in `P.MM.01.MSG.028.yaml` (`164 -> 166` classifier bindings; `PASS: 923 -> 929`; `NOT_EVALUATED_EXTERNAL_CONTEXT: 38 -> 36`; resource/normative blocked evaluations `13 -> 11`; coherent context scenarios `35/41` complete). Verified `P.CLS.109`/`P.CLS.112` absent on live `nsi.eaeunion.org` (180 registries) and `GAP-REQ-183` genuinely ambiguous (`DosageUnitMeasure` vs `SubstanceMeasure`).
+- **Batch 23**: Checked `rseds.eaeunion.org` and `eomi.eaeunion.org` (`HTTP 403 Forbidden`); fail-closed `xsd_evidence.py` and 591 QName GAPs preserved.
+- **Batch 24**: Enforced fail-closed `strict_normative_mode=(mode == GenerationMode.STRICT)` for `doc_uuid_v5` in `rules_engine.py`/`body.py` and surfaced `normative_uncertainty=DOC_UUID_SHA1_NAME_REPRESENTATION_UNCONFIRMED` on `RuleEvaluation` and in `migration_status.json`. Preserved 5 v1.1.0 normative conflicts fail-closed (`25/28`).
+- **Batch 25**: Backend suite (`eaeu_xml/tests` excl. 4 Qt files): `1152 passed, 1334 subtests passed`. 4 Qt GUI files in separate offscreen processes: `39 passed` (`2 + 10 + 15 + 12`). `compileall` and `git diff --check` clean.
+
 ## 2026-12-03 — OP26 Batch 16–20 completion
 
 - **Batch 16**: Fixed `DrugSubstanceRoleCode` `any_of` values in `rule_patterns.py` and `MSG.001`/`002`/`034`/`035`, and added generic `optional_local_paths` + `complete_local_document` support in `StructuredRuleEvaluator` / `BodyProvider` / `facade.py`, eliminating all 36 `DrugSubstanceRoleName` `UNKNOWN`s while preserving 3-valued logic (`NOT_EVALUATED_EXTERNAL_CONTEXT`: `74 -> 38`, `PASS`: `911 -> 923`, `NOT_APPLICABLE`: `93 -> 117`, `FAIL=0`, `ERROR=0`).

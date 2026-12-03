@@ -1,0 +1,13 @@
+# OP №26 blockers
+
+1. **Effective model/QName closure:** 591 effective expanded QNames remain unresolved; base and healthcare model versions in `versions/1.3.0/version_profiles/current.yaml` are null. The official EEC portals were rechecked 2026-12-02; Decisions 140/2025 and 77/2026 are confirmed with effective dates 2026-01-25 and 2026-07-31 respectively, but their attachments do not provide an import-closed XSD dependency catalog/applicability binding. RSEDS/EOMI direct access failed with transport/TLS errors.
+2. **XSD applicability:** five healthcare XSDs in the RSEDS evidence package are v1.2.0, whereas local versioned structures are v1.3.0. R.006/R.007 have symbolic Y.Y.Y versions and unresolved model imports. R.017/R.022 evidence alone does not close the seven OP26 trees.
+3. **Requirements:** Stage 3 reports 211 of 481 rows not fully closed (270 full, 10 partial, 71 source/external context, 130 not implemented). The 211 register statuses are: 120 normative interpretation, 37 official dataset/binding, 22 classifier binding implementation, 11 external resource, 10 partial, 3 local constraints and 1 header context; 7 other rows are component-verified only, not accepted. Do not claim production completion from synthetic/component proofs.
+4. **Classifiers:** Stage 3 reports 39 unresolved dependencies, all currently `BLOCKED_OFFICIAL_DATASET_OR_BINDING`. Official NSI confirms dataset 2044 exists (83 values, last updated 2024-12-08; public API is documented); snapshots, references, bindings and runtime predicates must still be reconciled individually. Dataset 2044 presence does not resolve which repeated field occurrence(s) a rule applies to.
+5. **GAP-REQ-183 / SubstanceMeasureCode:** both `DosageUnitMeasure/@SubstanceMeasureCode` and `SubstanceMeasure/@SubstanceMeasureCode` exist in the structure. Preserve ambiguity until an authoritative positional/semantic mapping is established.
+6. **MSG.023/024/034:** existing tests exercise local predicates, but full message-level rule/source binding and actual-edition E2E are still required. No production closure is asserted in this assessment.
+7. **Amendment history:** official later amendment chain after 140/2025 and 77/2026 and the complete current version list have not been confirmed.
+8. **Acceptance:** no formal end-to-end acceptance test has occurred; v1.3.0 is not activated and must remain blocked.
+9. **Message matrix:** 41/41 messages remain `PARTIAL_NOT_READY`; official XSD validation is `NOT_EXECUTED_NO_OFFICIAL_SET` and application E2E is `BLOCKED_READINESS_GATE` for all. The new-edition import/edit/export/UI path and full v1.1.0 cross-regression remain unaccepted.
+
+No blocker authorizes guessed schema, classifier values, rules, or activation.

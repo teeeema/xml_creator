@@ -1,8 +1,26 @@
-# CODEX_HANDOFF — OP26 (`P.MM.01`) v1.3.0 Batch 5–20
+# CODEX_HANDOFF — OP26 (`P.MM.01`) v1.3.0 Batch 5–25
 
 - **Date**: 2026-12-03
 - **Branch**: `feature/op26-v1.3.0`
 - **Production default**: `P.MM.01` `1.1.0` (unchanged; `1.3.0` remains `DRAFT_NOT_READY`, `promotion_allowed=false`, inactive)
+
+## Summary of Batch 21–25
+
+- **Batch 21 (Coherent Context Scenarios for All 41 Messages)**:
+  - Documented all 10 messages failing the single synthetic `ctx_smoke` in `codex_reports/OP26_P_MM_01/V130_STAGE3/CONTEXT_FAILURE_ANALYSIS_20261203.md`.
+  - Added `eaeu_xml/tests/test_op26_v130_context_scenarios.py` exercising all 28 confirmed transactions (all 41 messages) with coherent 10-step scenarios (initiating message, `SoapHeaderContext`, history registration, `RegistryRecord`, correlated `RelatesTo` response, XML export/import, revalidation) and exhaustive positive/negative/missing/unavailable/cross-transaction isolation matrix for all 25 external-context predicates (`35/41` `component_validation_complete=True` in coherent scenarios; `STRICT` mode rejects test providers).
+- **Batch 22 (13 Resource & Normative Blockers)**:
+  - Bound `P.MM.01.MSG.028.SOURCE_ROW.7` (`DrugRegistrationDocCode`, `2058`, `@codeListId == '2058'`, `ENUM`) and `SOURCE_ROW.8` (`DrugRegistrationFileCode`, `2040`, `@codeListId == '2040'`, `ENUM ['0401']`) in `P.MM.01.MSG.028.yaml`, increasing classifier bindings `164 -> 166` (`CLASSIFIER_BINDING_CURRENT_20261203.csv`), `PASS: 923 -> 929`, and reducing resource/normative blocked evaluations `13 -> 11` (`NOT_EVALUATED_EXTERNAL_CONTEXT: 38 -> 36`).
+  - Confirmed remaining 11 blocked evaluations: 5 duplicate-table rows (`MSG.020` 24/31/33, `MSG.031` 32/33) already enforced by Tables 37/44; 2 rows (`MSG.001.37`, `MSG.002.INHERITED.001.37`) blocked by `P.CLS.109`/`P.CLS.112` (verified absent on live `nsi.eaeunion.org/portal/api/registries/get-list-data`, 180 registries); 4 `GAP-REQ-183` rows (`SubstanceMeasureCode`) genuinely ambiguous between `DosageUnitMeasure/@SubstanceMeasureCode` and `SubstanceMeasure/@SubstanceMeasureCode` (both types carry `@codeListId` in `EEC_M_HC_SimpleDataObjects_v1.4.3.xsd`).
+- **Batch 23 (Official XSD & QName Resolution)**:
+  - Checked `https://rseds.eaeunion.org/ru` and `https://eomi.eaeunion.org/` (both return `HTTP 403 Forbidden` from this environment). Local `V130_RSEDS_EVIDENCE_20261103` only contains v1.2.0 healthcare XSDs and v1.0.11 `R.006`/`R.007`. Fail-closed `xsd_evidence.py` and 591 QName GAPs preserved without guessing.
+- **Batch 24 (`DocUUId` & v1.1.0 Conflicts)**:
+  - Updated `StructuredRuleEvaluator` (`rules_engine.py`) and `body.py` so `GenerationMode.STRICT` fails closed (`NOT_EVALUATED_EXTERNAL_REFERENCE`, `DOC_UUID_SHA1_NAME_REPRESENTATION_UNCONFIRMED`) on `doc_uuid_v5`, while `GenerationMode.TEST` records `normative_uncertainty=DOC_UUID_NORMATIVE_BLOCKER` on `RuleEvaluation`. Recorded `doc_uuid_normative_confirmation` and the 9 dependent messages in `P.MM.01_OP_26/versions/1.3.0/migration_status.json`.
+  - Confirmed all 5 v1.1.0 normative conflicts (`NORMATIVE_CONFLICT-001..005`) remain fail-closed (`25/28`).
+- **Batch 25 (Regression & Integrity)**:
+  - Backend suite (`eaeu_xml/tests` excl. 4 Qt files): `1152 passed, 1334 subtests passed`.
+  - 4 Qt GUI test files in separate offscreen processes (`QT_QPA_PLATFORM=offscreen`): `39 passed` (`2 + 10 + 15 + 12`), zero `SIGABRT`.
+  - `compileall` and `git diff --check` passed with zero issues.
 
 ## Summary of Batch 16–20
 
