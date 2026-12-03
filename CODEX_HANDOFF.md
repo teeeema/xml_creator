@@ -1,8 +1,28 @@
-# CODEX_HANDOFF — OP26 (`P.MM.01`) v1.3.0 Batch 5–25
+# CODEX_HANDOFF — OP26 (`P.MM.01`) v1.3.0 Batch 5–30
 
 - **Date**: 2026-12-03
 - **Branch**: `feature/op26-v1.3.0`
 - **Production default**: `P.MM.01` `1.1.0` (unchanged; `1.3.0` remains `DRAFT_NOT_READY`, `promotion_allowed=false`, inactive)
+
+## Summary of Batch 26–30
+
+- **Batch 26 (72 OP26 Process-Package Failures Diagnosed & Eliminated)**:
+  - Reproduced `72 failed, 118 passed, 1666 subtests` in `P.MM.01_OP_26/tests`, verified worktree baselines (`60ae85a7`: 244 failed/53 errors; `a2f6bd2c`: 244 failed/53 errors, or 265 failed with `validator.py`), and grouped all 72 failures into 4 root causes: compound `all_of`/`any_of` condition `KeyError: 'target'` in `v130_runtime_support.py` (5), `DocUUId` test payload generation & `ET.Element` hashing in `doc_uuid.py` (19), `any_of`/`all_of` inactive proof in `test_v130_runtime.py` (44), and `OPT_DESC_RECOGNITION` missing `max_occurs: 1` + `REQUIRED` attribute mutation (4+2).
+  - Fixed all 4 root causes; `P.MM.01_OP_26/tests` now passes `121 passed, 2433 subtests passed` (`0 failed`).
+- **Batch 27 (`DocUUId` 9-Message Verification)**:
+  - Added `test_doc_uuid_nine_messages_modes_and_roundtrip` in `P.MM.01_OP_26/tests/test_v130_runtime.py` covering `MSG.012`, `020`, `021`, `023`, `024`, `028`, `029`, `031`, `032` across `TEST` valid/invalid/missing-payload/roundtrip and `STRICT` fail-closed (`DOC_UUID_SHA1_NAME_REPRESENTATION_UNCONFIRMED`).
+- **Batch 28 (Equivalent Rule Traceability & Context Scenarios `35/41 -> 37/41`)**:
+  - Added `kind: "equivalent_rule_alias"` in `eaeu_xml/src/eaeu_xml/process_packages/rules_engine.py` (`evaluate_all` / `_resolve_equivalent_alias`) and linked the 5 duplicate-table rows (`MSG.020.SOURCE_ROW.24/31/33`, `MSG.031.SOURCE_ROW.32/33`) to their proven equivalent rules (`MSG.020.SOURCE_ROW.5/12/14`, `MSG.031.SOURCE_ROW.12/13`), bringing coherent context scenarios to `37/41`, `PASS: 929 -> 934`, `EXTERNAL_CONTEXT: 36 -> 31`, and remaining resource/normative blocked evaluations `11 -> 6` (`P.CLS.109`/`P.CLS.112` and `GAP-REQ-183` preserved).
+- **Batch 29 (Edition Matrix, Native GUI & Statistics)**:
+  - Generated 14-column edition matrix (`codex_reports/OP26_P_MM_01/BATCH_26_30/BATCH29_EDITION_MATRIX.csv`): `1.1.0` `25/28` roundtrip, `1.3.0` `41/41` roundtrip with coherent context (`37/41` context-complete).
+  - Verified native macOS `cocoa` Qt (`env -u QT_QPA_PLATFORM .venv/bin/pytest eaeu_xml/tests/test_production_window.py`: `10 passed`); manual human click-through N/A.
+  - Reconciled `1078 -> 1082` (`+4` rules in `P.MM.01.MSG.028.yaml` between `60ae85a7` and `a2f6bd2c`).
+- **Batch 30 (Full Regression & Git Sync)**:
+  - `P.MM.01_OP_26/tests`: `121 passed, 2433 subtests passed`.
+  - Backend `eaeu_xml/tests` (excl. 5 Qt files): `1151 passed, 1335 subtests passed`.
+  - 5 Qt offscreen suites (separate processes, `QT_QPA_PLATFORM=offscreen`): `40 passed`.
+  - `compileall` and `git diff --check`: clean.
+  - Full report: `codex_reports/OP26_P_MM_01/BATCH_26_30/BATCH_26_30_REPORT.md`.
 
 ## Summary of Batch 21–25
 

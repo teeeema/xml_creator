@@ -94,6 +94,7 @@ class EaeuXmlEngine:
         if complete_local_document:
             kwargs["complete_local_document"] = True
         if external_context is not None:
+            self._reject_test_providers_in_strict_mode(external_context, mode)
             kwargs["external_context"] = external_context
         return validator(message, structure, values, mode=mode, **kwargs)
 
@@ -109,7 +110,19 @@ class EaeuXmlEngine:
         message = self.get_message(message_code)
         structure = self.get_structure(message_code,mode=mode)
         if external_context is not None:
+            self._reject_test_providers_in_strict_mode(external_context, mode)
             return self.body_provider.build_body(
                 message, structure, values, mode=mode, external_context=external_context
             )
         return self.body_provider.build_body(message, structure, values, mode=mode)
+
+    @staticmethod
+    def _reject_test_providers_in_strict_mode(external_context: object, mode: GenerationMode) -> None:
+        if mode == GenerationMode.TEST or str(mode) == "TEST":
+            return
+        for attr in ("registry_provider", "history_provider"):
+            provider = getattr(external_context, attr, None)
+            if provider is not None and getattr(provider, "is_test_provider", False):
+                raise ValueError(
+                    f"Test external context provider ({attr}) cannot be used in STRICT/production mode."
+                )

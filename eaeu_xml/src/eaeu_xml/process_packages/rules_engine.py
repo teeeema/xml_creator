@@ -64,10 +64,73 @@ class StructuredRuleEvaluator:
         self.strict_normative_mode = bool(strict_normative_mode)
 
     def evaluate_all(self, rules, values):
-        return tuple(self.evaluate(rule, values) for rule in rules)
+        results: list[RuleEvaluation | None] = [None] * len(rules)
+        by_id: dict[str, RuleEvaluation] = {}
+        alias_indices: list[int] = []
+        for idx, rule in enumerate(rules):
+            if rule.get("kind") == "equivalent_rule_alias":
+                alias_indices.append(idx)
+                continue
+            ev = self.evaluate(rule, values)
+            results[idx] = ev
+            if ev.rule_id:
+                by_id[ev.rule_id] = ev
+        for idx in alias_indices:
+            rule = rules[idx]
+            ev = self._resolve_equivalent_alias(rule, by_id)
+            results[idx] = ev
+            if ev.rule_id:
+                by_id[ev.rule_id] = ev
+        return tuple(results)
+
+    def _resolve_equivalent_alias(self, rule, by_id: dict[str, RuleEvaluation]) -> RuleEvaluation:
+        target_ids = tuple(rule.get("equivalent_to_rule_ids") or ())
+        if not target_ids or any(tid not in by_id for tid in target_ids):
+            return self.out(
+                rule,
+                RuleStatus.NOT_EVALUATED_EXTERNAL_CONTEXT,
+                "Equivalent target predicate(s) missing for traceability resolution.",
+            )
+        target_evals = [by_id[tid] for tid in target_ids]
+        failed = [ev for ev in target_evals if ev.status == RuleStatus.FAIL]
+        if failed:
+            return self.out(
+                rule,
+                RuleStatus.FAIL,
+                f"Equivalent predicate(s) failed: {', '.join(ev.rule_id or '' for ev in failed)}.",
+            )
+        for blocked_status in (
+            RuleStatus.NOT_EVALUATED_EXTERNAL_REFERENCE,
+            RuleStatus.NOT_EVALUATED_EXTERNAL_CONTEXT,
+            RuleStatus.UNSUPPORTED_RULE,
+        ):
+            blocked = [ev for ev in target_evals if ev.status == blocked_status]
+            if blocked:
+                return self.out(
+                    rule,
+                    blocked_status,
+                    f"Equivalent predicate(s) not evaluated: {', '.join(ev.rule_id or '' for ev in blocked)}.",
+                )
+        if all(ev.status == RuleStatus.NOT_APPLICABLE for ev in target_evals):
+            return self.out(
+                rule,
+                RuleStatus.NOT_APPLICABLE,
+                f"Equivalent predicate(s) not applicable: {', '.join(target_ids)}.",
+            )
+        return self.out(
+            rule,
+            RuleStatus.PASS,
+            f"Traced to equivalent predicate(s): {', '.join(target_ids)}.",
+        )
 
     def evaluate(self, rule, values):
         kind = rule.get("kind")
+        if kind == "equivalent_rule_alias":
+            return self.out(
+                rule,
+                RuleStatus.NOT_EVALUATED_EXTERNAL_CONTEXT,
+                "Equivalent rule alias requires evaluate_all context.",
+            )
         if kind == "external_context_constraint":
             return self._evaluate_external_context_constraint(rule, values)
 

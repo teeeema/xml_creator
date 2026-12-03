@@ -9,7 +9,7 @@ from eaeu_xml.process_packages.models import FIELD_INPUT_POLICIES, MESSAGE_RULES
 class ProcessPackageValidator:
     EMBEDDED_STRUCTURE_SELECTIONS = {"ONE_OF"}
 
-    def validate(self, package: ProcessPackage) -> None:
+    def validate(self, package: ProcessPackage, *, allow_unverified_catalog: bool = False) -> None:
         if not package.process.process_code or not package.process.active_profile:
             self._fail("PROCESS_REQUIRED", "process_code и active_profile обязательны.")
         if package.profile.profile_id != package.process.active_profile:
@@ -24,6 +24,11 @@ class ProcessPackageValidator:
             elif participant.segment_policy == "MEMBER_STATE_ISO_ALPHA2":
                 if participant.test_segment and (len(participant.test_segment) != 2 or not participant.test_segment.isupper()):
                     self._fail("PARTICIPANT_TEST_SEGMENT_INVALID", f"test_segment {participant.participant_code} должен иметь синтаксис ISO alpha-2.")
+            elif participant.segment_policy == "NEEDS_VERIFICATION" and participant.status == "NEEDS_VERIFICATION":
+                # Preserve source-incomplete participant metadata for isolated
+                # catalog/form development. Address generation remains fail-closed
+                # because no fixed/test segment is supplied.
+                pass
             else:
                 self._fail("PARTICIPANT_SEGMENT_POLICY", f"Неизвестная segment policy: {participant.segment_policy}.")
         for transaction in package.transactions.values():
@@ -63,9 +68,9 @@ class ProcessPackageValidator:
                 self._fail("MESSAGE_RULES_FILE_REQUIRED", f"Для {message.message_code} подтверждена отдельная таблица, но YAML правил отсутствует.")
             if message.message_rules_status == "NO_SEPARATE_RULE_TABLE" and has_rules:
                 self._fail("UNEXPECTED_MESSAGE_RULES_FILE", f"Для {message.message_code} отдельная таблица не предусмотрена, но YAML правил существует.")
-            if message.message_rules_status == "NEEDS_VERIFICATION":
+            if message.message_rules_status == "NEEDS_VERIFICATION" and not allow_unverified_catalog:
                 self._fail("MESSAGE_RULES_STATUS_UNVERIFIED", f"Статус отдельных правил {message.message_code} требует проверки.")
-            if message.message_rules_status == "NORMATIVE_CONFLICT":
+            if message.message_rules_status == "NORMATIVE_CONFLICT" and not allow_unverified_catalog:
                 self._fail("MESSAGE_RULES_NORMATIVE_CONFLICT", f"Статус правил {message.message_code} содержит нормативный конфликт.")
             self._validate_message_structures(package, message)
         for key, structure in package.structures.items():

@@ -17,6 +17,7 @@ import base64
 import binascii
 import hashlib
 import uuid
+from xml.etree import ElementTree as ET
 
 NIL_UUID = uuid.UUID("00000000-0000-0000-0000-000000000000")
 SHA1_NAME_REPRESENTATION_CONVENTION = "lowercase_hex"
@@ -52,9 +53,11 @@ def compute_doc_uuid_from_base64(encoded: str | bytes) -> str:
     return compute_doc_uuid_from_bytes(raw)
 
 
-def compute_doc_uuid_from_xml(xml_payload: str | bytes, *, encoding: str = "utf-8") -> str:
+def compute_doc_uuid_from_xml(xml_payload: str | bytes | ET.Element, *, encoding: str = "utf-8") -> str:
     """Compute DocUUId from an XML document payload."""
-    if isinstance(xml_payload, (bytes, bytearray)):
+    if isinstance(xml_payload, ET.Element):
+        raw = ET.tostring(xml_payload, encoding=encoding)
+    elif isinstance(xml_payload, (bytes, bytearray)):
         raw = bytes(xml_payload)
     elif isinstance(xml_payload, str):
         if not xml_payload.strip():
